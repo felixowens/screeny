@@ -1,13 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Copy, Download, FolderArchive } from 'lucide-react';
+import { Check, ChevronDown, Copy, Download, FolderArchive } from 'lucide-react';
 import { ScreenyMascot } from '../design/Mascot';
 import { MorphIcon, SlotText } from '../design/SlotText';
 import { ProgressiveBlur } from '../design/ProgressiveBlur';
 import { PillToast, type ToastData } from '../design/Toast';
 import { SPRING_PILL, TRANSITION_UI } from '../design/motion';
 import {
-  canvasToBlob,
   copyCanvasToClipboard,
   exportFlowZip,
   loadImage,
@@ -15,6 +14,13 @@ import {
   renderShowcaseCanvas,
   triggerBlobDownload,
 } from '../shared/export-canvas';
+import {
+  DEFAULT_EXPORT_OPTIONS,
+  exportOptimizedImage,
+  formatBytes,
+  type ExportFormat,
+  type ExportOptions,
+} from '../shared/image-optimize';
 import {
   deleteCapture,
   deleteFlow,
@@ -70,6 +76,41 @@ const DEFAULT_FLOW_BOARD: FlowBoardSettings = {
   maxStepHeightRatio: 0.72,
 };
 
+const EXPORT_PREFS_KEY = 'screeny_export_opts_v1';
+
+const FORMAT_META: Array<{
+  id: ExportFormat;
+  short: string;
+  label: string;
+  note: string;
+}> = [
+  { id: 'png-compact', short: 'PNG', label: 'Compact PNG', note: '8-bit palette · ~70% smaller .png' },
+  { id: 'webp', short: 'WebP', label: 'WebP', note: 'Smallest · ~88% smaller, sharp at 2×' },
+  { id: 'png-lossless', short: 'PNG', label: 'Lossless PNG', note: 'RGB24 + Paeth · 0% quality loss' },
+  { id: 'jpeg', short: 'JPG', label: 'JPEG', note: 'Universal · best for photo feeds' },
+];
+
+function loadSavedExportOptions(): ExportOptions {
+  try {
+    const raw = localStorage.getItem(EXPORT_PREFS_KEY);
+    if (!raw) return DEFAULT_EXPORT_OPTIONS;
+    const parsed = JSON.parse(raw) as Partial<ExportOptions>;
+    const validFormats: ExportFormat[] = ['png-compact', 'webp', 'png-lossless', 'jpeg'];
+    return {
+      format: validFormats.includes(parsed.format as ExportFormat)
+        ? (parsed.format as ExportFormat)
+        : DEFAULT_EXPORT_OPTIONS.format,
+      scale: parsed.scale === 1 ? 1 : 2,
+      quality:
+        typeof parsed.quality === 'number' && parsed.quality >= 0.6 && parsed.quality <= 0.98
+          ? parsed.quality
+          : DEFAULT_EXPORT_OPTIONS.quality,
+    };
+  } catch {
+    return DEFAULT_EXPORT_OPTIONS;
+  }
+}
+
 async function fileToDataUrl(file: File): Promise<{ dataUrl: string; width: number; height: number }> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -95,8 +136,41 @@ export const StudioApp: React.FC = () => {
 
   const [copyState, setCopyState] = useState<'idle' | 'working' | 'copied'>('idle');
   const [exporting, setExporting] = useState<string | null>(null);
+  const [exportOpts, setExportOpts] = useState<ExportOptions>(loadSavedExportOptions);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
   const [mascotMood, setMascotMood] = useState<'idle' | 'celebrating'>('idle');
   const [toast, setToast] = useState<ToastData | null>(null);
+
+  const updateExportOpts = useCallback((patch: Partial<ExportOptions>) => {
+    setExportOpts((prev) => {
+      const next = { ...prev, ...patch };
+      try {
+        localStorage.setItem(EXPORT_PREFS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setExportMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [exportMenuOpen]);
 
   const showToast = useCallback((message: string, opts?: Omit<ToastData, 'id' | 'message'>) => {
     const id = `t_${Date.now()}`;
@@ -287,21 +361,25 @@ export const StudioApp: React.FC = () => {
     }
   };
 
-  const handleDownloadPng = async () => {
-    setExporting('png');
+  const handleDownloadImage = async (overrideOpts?: ExportOptions) => {
+    const opts = overrideOpts ?? exportOpts;
+    setExporting('save');
+    setExportMenuOpen(false);
     try {
       const canvas = await renderCurrentCanvas();
-      const blob = await canvasToBlob(canvas, 'image/png');
+      const exported = await exportOptimizedImage(canvas, opts);
       const name = (tab === 'flow' ? activeFlow?.title : activeCapture?.title) || 'screeny-capture';
       const slug = name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
         .slice(0, 42);
-      triggerBlobDownload(blob, `${slug || 'screeny'}-2x.png`);
+      const scaleTag = opts.scale === 2 ? '-2x' : '-1x';
+      triggerBlobDownload(exported.blob, `${slug || 'screeny'}${scaleTag}.${exported.ext}`);
       celebrate();
-      showToast('Downloaded crisp PNG', {
-        meta: `${canvas.width}×${canvas.height}`,
+      const fmtLabel = FORMAT_META.find((m) => m.id === opts.format)?.label || 'Image';
+      showToast(`Saved ${fmtLabel}`, {
+        meta: `${formatBytes(exported.bytes)} · ${exported.width}×${exported.height}`,
         tone: 'success',
       });
     } finally {
@@ -313,16 +391,18 @@ export const StudioApp: React.FC = () => {
     if (!activeFlow) return;
     setExporting('zip');
     try {
-      await exportFlowZip(activeFlow, flowSettings);
+      const res = await exportFlowZip(activeFlow, flowSettings, exportOpts);
       celebrate();
       showToast('Exported Mobbin ZIP bundle', {
-        meta: `${activeFlow.steps.length} screens + board`,
+        meta: `${formatBytes(res.totalBytes)} · ${activeFlow.steps.length} screens (.${res.ext})`,
         tone: 'success',
       });
     } finally {
       setExporting(null);
     }
   };
+
+  const activeFormatMeta = FORMAT_META.find((m) => m.id === exportOpts.format) ?? FORMAT_META[0];
 
   return (
     <div className="min-h-screen bg-white text-[#1a1817]">
@@ -389,15 +469,143 @@ export const StudioApp: React.FC = () => {
                 </button>
               )}
 
-              <button
-                type="button"
-                disabled={exporting !== null}
-                onClick={handleDownloadPng}
-                className="press press-compact focus-ring inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#f5f5f4] px-3.5 font-rounded text-[13px] font-bold text-[#1a1817] hover:bg-[#e7e5e4] disabled:opacity-60"
-              >
-                <Download className="size-3.5 text-[#635d58]" />
-                <SlotText value={exporting === 'png' ? 'Saving…' : 'PNG'} />
-              </button>
+              {/* Split Optimized Export Pill + Anchored Format/Scale Popover */}
+              <div ref={exportMenuRef} className="relative flex items-center">
+                <div className="inline-flex h-9 items-center overflow-hidden rounded-full bg-[#f5f5f4] ring-1 ring-[#e7e5e4]/70">
+                  <button
+                    type="button"
+                    disabled={exporting !== null}
+                    onClick={() => handleDownloadImage()}
+                    className="press press-compact focus-ring inline-flex h-full cursor-pointer items-center gap-1.5 pl-3.5 pr-2 font-rounded text-[13px] font-bold text-[#1a1817] hover:bg-[#e7e5e4] disabled:opacity-60"
+                  >
+                    <Download className="size-3.5 text-[#635d58]" />
+                    <SlotText
+                      value={
+                        exporting === 'save'
+                          ? 'Optimizing…'
+                          : `${activeFormatMeta.short} ${exportOpts.scale}×`
+                      }
+                    />
+                  </button>
+                  <span className="h-4 w-px bg-[#d6d3d1]" />
+                  <button
+                    type="button"
+                    aria-label="Export format and compression options"
+                    aria-expanded={exportMenuOpen}
+                    disabled={exporting !== null}
+                    onClick={() => setExportMenuOpen((v) => !v)}
+                    className="press press-compact focus-ring inline-flex h-full cursor-pointer items-center justify-center pr-2.5 pl-1.5 text-[#635d58] hover:bg-[#e7e5e4] hover:text-[#1a1817] disabled:opacity-60"
+                  >
+                    <ChevronDown
+                      className={`size-3.5 transition-transform duration-150 ${
+                        exportMenuOpen ? 'rotate-180 text-[#1a1817]' : ''
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <AnimatePresence>
+                  {exportMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.96, y: -4 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                      transition={TRANSITION_UI}
+                      style={{ transformOrigin: 'top right' }}
+                      className="absolute top-[calc(100%+8px)] right-0 z-50 w-[268px] rounded-[16px] border border-[#e7e5e4] bg-white p-3 shadow-[0_14px_38px_rgba(26,24,23,0.14)]"
+                    >
+                      <div className="mb-2 flex items-center justify-between px-1">
+                        <span className="text-[11.5px] font-medium text-[#635d58]">Export format</span>
+                        <span className="font-mono-meta text-[10.5px] text-[#928c88]">Optimized</span>
+                      </div>
+
+                      <div className="space-y-1">
+                        {FORMAT_META.map((item) => {
+                          const selected = exportOpts.format === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => updateExportOpts({ format: item.id })}
+                              className={`press press-wide focus-ring flex w-full cursor-pointer items-center justify-between rounded-[10px] px-2.5 py-2 text-left transition-colors ${
+                                selected ? 'bg-[#f5f5f4]' : 'hover:bg-[#fafaf9]'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[13px] font-medium text-[#1a1817]">{item.label}</div>
+                                <div className="text-[11px] text-[#928c88]">{item.note}</div>
+                              </div>
+                              {selected && <Check className="size-3.5 shrink-0 text-[#155dfc]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Resolution toggle */}
+                      <div className="mt-3 border-t border-[#f0eeeb] pt-3">
+                        <div className="mb-1.5 flex items-center justify-between px-1">
+                          <span className="text-[11.5px] font-medium text-[#635d58]">Resolution</span>
+                          <span className="font-mono-meta text-[10.5px] text-[#928c88]">
+                            {exportOpts.scale === 1 ? '75% fewer px' : 'Retina'}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1 rounded-[10px] bg-[#f5f5f4] p-0.5">
+                          {([2, 1] as const).map((sc) => (
+                            <button
+                              key={sc}
+                              type="button"
+                              onClick={() => updateExportOpts({ scale: sc })}
+                              className={`press press-compact focus-ring relative z-10 cursor-pointer rounded-[8px] py-1 font-rounded text-[12px] font-bold ${
+                                exportOpts.scale === sc ? 'text-[#1a1817]' : 'text-[#635d58] hover:text-[#1a1817]'
+                              }`}
+                            >
+                              {exportOpts.scale === sc && (
+                                <motion.span
+                                  layoutId="studio-export-scale"
+                                  transition={SPRING_PILL}
+                                  className="absolute inset-0 -z-10 rounded-[8px] bg-white shadow-xs"
+                                />
+                              )}
+                              {sc === 2 ? '2× Retina' : '1× Web'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Quality slider for WebP / JPEG */}
+                      {(exportOpts.format === 'webp' || exportOpts.format === 'jpeg') && (
+                        <div className="mt-3 border-t border-[#f0eeeb] pt-3 px-1">
+                          <div className="mb-1.5 flex items-center justify-between">
+                            <span className="text-[11.5px] font-medium text-[#635d58]">Quality</span>
+                            <span className="tabular font-mono-meta text-[11px] font-semibold text-[#1a1817]">
+                              {Math.round(exportOpts.quality * 100)}%
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={70}
+                            max={98}
+                            step={2}
+                            value={Math.round(exportOpts.quality * 100)}
+                            onChange={(e) => updateExportOpts({ quality: Number(e.target.value) / 100 })}
+                            aria-label="Export image quality"
+                            className="screeny-slider"
+                          />
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadImage()}
+                        className="press focus-ring mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#1a1817] font-rounded text-[12.5px] font-bold text-white hover:bg-[#2c2927]"
+                      >
+                        <Download className="size-3.5" />
+                        Save {activeFormatMeta.label} ({exportOpts.scale}×)
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               <button
                 type="button"

@@ -196,7 +196,7 @@ export const PopupApp: React.FC = () => {
 
   const modeSubtext: Record<HeroPreviewMode, string> = {
     idle: `Ready on ${activeHost}`,
-    'full-page': 'Strips sticky bars · 2× stitch',
+    'full-page': 'Strips overlays & sticky · 2×',
     viewport: 'Instant 2× frame of active tab',
     element: 'Figma marquee for any component',
     flow: 'Floating HUD · Mobbin flow board',
