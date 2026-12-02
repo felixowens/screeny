@@ -13,10 +13,9 @@ if (!window.__screenyContentLoaded) {
   initScreenyContent();
 }
 
-interface StickyBackup {
-  el: HTMLElement;
-  visibility: string;
-  transition: string;
+interface HiddenElementBackup {
+  el: Element;
+  attr: 'data-screeny-hide-fixed' | 'data-screeny-hide-sticky';
 }
 
 interface PrepAction {
@@ -27,6 +26,54 @@ interface PrepAction {
   prevFilter: string;
   prevPointerEvents: string;
 }
+
+const EXTENSION_MARKER_RE =
+  /(?:^|[-_.\s])(extension|plasmo|wxt|crx|grammarly|loom|framer|monica|sider|1password|lastpass|dashlane|bitwarden|honey|readwise|raindrop|glasp|liner|merlin|harpa|perplexity|chatgpt|claude-ext|notion-web|mobbin-ext|eagle-ext|gofullpage|awesome-screenshot|nimbus|cleanshot|raycast|arc-boost|shadow-host)(?:$|[-_.\s0-9])/i;
+
+const VOID_OR_NON_HOST_TAGS = new Set([
+  'HEAD',
+  'BODY',
+  'STYLE',
+  'LINK',
+  'SCRIPT',
+  'META',
+  'TITLE',
+  'NOSCRIPT',
+  'TEMPLATE',
+  'IMG',
+  'SVG',
+  'CANVAS',
+  'VIDEO',
+  'AUDIO',
+  'INPUT',
+  'TEXTAREA',
+  'SELECT',
+  'HR',
+  'BR',
+  'WBR',
+  'SOURCE',
+  'TRACK',
+  'PARAM',
+  'AREA',
+  'COL',
+]);
+
+const CLEAN_CAPTURE_CSS = `
+  html, body, * { scroll-behavior: auto !important; }
+  ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+  * { scrollbar-width: none !important; }
+  [data-screeny-hide-fixed="1"] {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  [data-screeny-hide-sticky="1"] {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    transition: none !important;
+  }
+`;
 
 function initScreenyContent() {
   const HOST_ID = 'screeny-hud-root';
@@ -41,13 +88,15 @@ function initScreenyContent() {
   let pickerBox: HTMLDivElement | null = null;
   let pickerTag: HTMLDivElement | null = null;
 
-  // Scroll / sticky capture state
+  // Scroll / sticky / extension overlay capture state
   let activeScroller: HTMLElement | null = null;
   let savedScrollTop = 0;
   let savedScrollBehavior = '';
   let cleanStyleTag: HTMLStyleElement | null = null;
-  let stickyBackups: StickyBackup[] = [];
-  let stickyHiddenActive = false;
+  const shadowCleanStyles = new Set<HTMLStyleElement>();
+  const hiddenFixedSet = new Set<Element>();
+  const hiddenStickySet = new Set<Element>();
+  let hiddenBackups: HiddenElementBackup[] = [];
 
   // Interactive modes
   let interactiveMode: 'none' | 'element-picker' | 'zap' | 'blur' = 'none';
@@ -132,54 +181,254 @@ function initScreenyContent() {
     return { el: docEl ?? document.documentElement, isNested: false };
   }
 
-  function hideStickyElements() {
-    if (stickyHiddenActive) return;
-    stickyHiddenActive = true;
-    stickyBackups = [];
+  function ensureShadowCleanStyle(root: ShadowRoot) {
+    if (root.querySelector('style[data-screeny-shadow-clean="1"]')) return;
+    const tag = document.createElement('style');
+    tag.setAttribute('data-screeny-shadow-clean', '1');
+    tag.textContent = CLEAN_CAPTURE_CSS;
+    root.appendChild(tag);
+    shadowCleanStyles.add(tag);
+  }
 
-    const all = document.querySelectorAll<HTMLElement>('*');
-    for (let i = 0; i < all.length; i++) {
-      const el = all[i];
-      if (el.id === HOST_ID || el.closest(`#${HOST_ID}`)) continue;
+  function markHidden(el: Element, mode: 'fixed' | 'sticky') {
+    if (el.id === HOST_ID || el.closest(`#${HOST_ID}`)) return;
+    if (activeScroller && (el === activeScroller || el.contains(activeScroller))) return;
+    if (el === document.documentElement || el === document.body) return;
+
+    if (mode === 'fixed') {
+      if (hiddenFixedSet.has(el)) return;
+      hiddenFixedSet.add(el);
+      el.setAttribute('data-screeny-hide-fixed', '1');
+      hiddenBackups.push({ el, attr: 'data-screeny-hide-fixed' });
+    } else {
+      if (hiddenStickySet.has(el) || hiddenFixedSet.has(el)) return;
+      hiddenStickySet.add(el);
+      el.setAttribute('data-screeny-hide-sticky', '1');
+      hiddenBackups.push({ el, attr: 'data-screeny-hide-sticky' });
+    }
+  }
+
+  function isOpaqueBackground(style: CSSStyleDeclaration): boolean {
+    if (style.backgroundImage && style.backgroundImage !== 'none') return true;
+    const bg = style.backgroundColor;
+    if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') return false;
+    const match = bg.match(/rgba?\([^,]+,[^,]+,[^,]+(?:,\s*([\d.]+))?\)/);
+    if (!match) return true;
+    const alpha = match[1] === undefined ? 1 : parseFloat(match[1]);
+    return alpha > 0.08;
+  }
+
+  function matchesExtensionSignature(el: Element): boolean {
+    if (el.tagName === 'IFRAME') {
+      const src = el.getAttribute('src') || '';
+      if (/^(chrome|moz|safari-web|edge)-extension:\/\//i.test(src)) return true;
+    }
+    const id = el.id || '';
+    const cls = typeof el.className === 'string' ? el.className : '';
+    if (EXTENSION_MARKER_RE.test(id) || EXTENSION_MARKER_RE.test(cls)) return true;
+    for (let i = 0; i < el.attributes.length; i++) {
+      const attr = el.attributes[i];
+      if (EXTENSION_MARKER_RE.test(attr.name) || /^(chrome|moz)-extension:\/\//i.test(attr.value)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Suppresses third-party Chrome extension floating widgets (Framer, Loom, Grammarly,
+   * Plasmo/WXT Shadow DOM hosts, chrome-extension:// iframes, closed-shadow hosts)
+   * on EVERY capture slice including slice 0 and single viewport captures.
+   */
+  function hideExtensionOverlays() {
+    injectCaptureCleanStyle();
+
+    // 1. Direct children of <html> outside <head> and <body> are virtually always
+    //    injected Chrome extension hosts (including closed ShadowRoot hosts).
+    const htmlChildren = document.documentElement.children;
+    for (let i = 0; i < htmlChildren.length; i++) {
+      const el = htmlChildren[i];
+      if (el.id === HOST_ID || VOID_OR_NON_HOST_TAGS.has(el.tagName)) continue;
+      markHidden(el, 'fixed');
+    }
+
+    // 2. Direct children of <body> that look like extension hosts (including anonymous
+    //    0x0 closed-ShadowRoot wrappers, custom elements, high z-index widgets, or ext iframes).
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const bodyChildren = document.body?.children ?? [];
+    for (let i = 0; i < bodyChildren.length; i++) {
+      const el = bodyChildren[i];
+      if (el.id === HOST_ID || VOID_OR_NON_HOST_TAGS.has(el.tagName)) continue;
+      if (activeScroller && (el === activeScroller || el.contains(activeScroller))) continue;
+
+      if (matchesExtensionSignature(el)) {
+        markHidden(el, 'fixed');
+        continue;
+      }
+
       const style = getComputedStyle(el);
-      if (style.position === 'fixed' || style.position === 'sticky') {
-        if (style.display === 'none' || style.visibility === 'hidden') continue;
-        const rect = el.getBoundingClientRect();
-        // Skip full-screen background wrappers that happen to be fixed
-        if (rect.width >= window.innerWidth * 0.96 && rect.height >= window.innerHeight * 0.92) {
+      const rect = el.getBoundingClientRect();
+      const z = parseInt(style.zIndex, 10);
+      const isCustomEl = el.tagName.includes('-');
+
+      // Anonymous empty 0-height or 0-width host directly under <body> -> classic closed
+      // ShadowRoot mount (bare <div> appended to body has width=100%, height=0, 0 children!).
+      if (
+        el.childNodes.length === 0 &&
+        !el.shadowRoot &&
+        (rect.width === 0 || rect.height === 0) &&
+        style.display !== 'none'
+      ) {
+        const before = getComputedStyle(el, '::before').content;
+        const after = getComputedStyle(el, '::after').content;
+        const hasOwnVisuals =
+          isOpaqueBackground(style) ||
+          parseFloat(style.borderTopWidth) > 0 ||
+          parseFloat(style.borderBottomWidth) > 0;
+        if (
+          !hasOwnVisuals &&
+          (!before || before === 'none' || before === 'normal') &&
+          (!after || after === 'none' || after === 'normal')
+        ) {
+          markHidden(el, 'fixed');
           continue;
         }
-        stickyBackups.push({
-          el,
-          visibility: el.style.visibility,
-          transition: el.style.transition,
-        });
-        el.style.setProperty('transition', 'none', 'important');
-        el.style.setProperty('visibility', 'hidden', 'important');
+      }
+
+      // Custom elements mounted at top level with ShadowRoot or extreme z-index
+      if (isCustomEl && (el.shadowRoot || (!Number.isNaN(z) && z >= 99999))) {
+        markHidden(el, 'fixed');
+        continue;
+      }
+
+      // INT32_MAX-range z-index floating chrome (e.g. z-index: 2147483647)
+      if (!Number.isNaN(z) && z >= 2147480000) {
+        const coversWholePage = rect.width >= vw * 0.7 && rect.height >= vh * 0.7;
+        if (!coversWholePage || style.pointerEvents === 'none') {
+          markHidden(el, 'fixed');
+          continue;
+        }
+      }
+    }
+
+    // 3. Any extension-sourced iframe anywhere in the DOM
+    const iframes = document.querySelectorAll('iframe');
+    for (let i = 0; i < iframes.length; i++) {
+      if (matchesExtensionSignature(iframes[i])) {
+        markHidden(iframes[i], 'fixed');
       }
     }
   }
 
+  /**
+   * On slice 0, keep genuine top navigation bars & primary app sidebars intact,
+   * while suppressing small floating corner badges/chat pills (e.g. Messages, Intercom)
+   * and right-edge floating extension rail buttons.
+   */
+  function hideFloatingWidgetsOnSliceZero() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const visit = (root: Document | ShadowRoot) => {
+      const all = root.querySelectorAll('*');
+      for (let i = 0; i < all.length; i++) {
+        const el = all[i];
+        if (el.id === HOST_ID || el.closest(`#${HOST_ID}`)) continue;
+        if (activeScroller && (el === activeScroller || el.contains(activeScroller))) continue;
+
+        if (el.shadowRoot) {
+          ensureShadowCleanStyle(el.shadowRoot);
+          visit(el.shadowRoot);
+        }
+
+        const style = getComputedStyle(el);
+        if (style.position !== 'fixed') continue;
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) continue;
+
+        // Compact floating pill / launcher tucked along bottom or right edge (not a top navbar or left rail)
+        const isSmallWidget = rect.width < vw * 0.38 && rect.height < vh * 0.28;
+        const isBottomCorner = rect.bottom >= vh - 120 && rect.top > vh * 0.45;
+        const isRightEdgeFab = rect.right >= vw - 56 && rect.width <= 96 && rect.height <= 96;
+        const isHighZFloat = !Number.isNaN(parseInt(style.zIndex, 10)) && parseInt(style.zIndex, 10) >= 9999;
+
+        if ((isSmallWidget && isBottomCorner) || isRightEdgeFab || (isSmallWidget && isHighZFloat && rect.top > 72)) {
+          markHidden(el, 'fixed');
+        }
+      }
+    };
+
+    visit(document);
+  }
+
+  /**
+   * Incremental sticky & fixed overlay sweeper run AFTER scrolling on slices 1..N.
+   * Traverses both Light DOM and Open ShadowRoots, uses display:none on fixed nodes
+   * (zero reflow + pierces closed ShadowRoots), and visibility:hidden on sticky nodes.
+   */
+  function hideStickyElements() {
+    injectCaptureCleanStyle();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const visit = (root: Document | ShadowRoot) => {
+      const all = root.querySelectorAll('*');
+      for (let i = 0; i < all.length; i++) {
+        const el = all[i];
+        if (el.id === HOST_ID || el.closest(`#${HOST_ID}`)) continue;
+        if (activeScroller && (el === activeScroller || el.contains(activeScroller))) continue;
+
+        if (el.shadowRoot) {
+          ensureShadowCleanStyle(el.shadowRoot);
+          visit(el.shadowRoot);
+        }
+
+        const style = getComputedStyle(el);
+        if (style.position !== 'fixed' && style.position !== 'sticky') continue;
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+        const rect = el.getBoundingClientRect();
+        const isFullViewport = rect.width >= vw * 0.96 && rect.height >= vh * 0.92;
+
+        if (isFullViewport) {
+          // Skip real opaque page backgrounds, but DO suppress transparent pointer-events:none
+          // full-screen overlay portals used by extensions and floating docks!
+          const isTransparentOverlay =
+            style.pointerEvents === 'none' && !isOpaqueBackground(style);
+          if (!isTransparentOverlay) continue;
+        }
+
+        // Fixed elements are already out of document flow -> display:none causes zero reflow
+        // AND blocks closed ShadowRoots / internal visibility:visible overrides!
+        markHidden(el, style.position === 'fixed' ? 'fixed' : 'sticky');
+      }
+    };
+
+    visit(document);
+  }
+
   function restoreStickyElements() {
-    if (!stickyHiddenActive) return;
-    for (const item of stickyBackups) {
-      item.el.style.visibility = item.visibility;
-      item.el.style.transition = item.transition;
+    for (const item of hiddenBackups) {
+      item.el.removeAttribute(item.attr);
     }
-    stickyBackups = [];
-    stickyHiddenActive = false;
+    hiddenBackups = [];
+    hiddenFixedSet.clear();
+    hiddenStickySet.clear();
+    for (const tag of shadowCleanStyles) {
+      tag.remove();
+    }
+    shadowCleanStyles.clear();
   }
 
   function injectCaptureCleanStyle() {
     if (cleanStyleTag) return;
     cleanStyleTag = document.createElement('style');
     cleanStyleTag.id = 'screeny-capture-clean';
-    cleanStyleTag.textContent = `
-      html, body, * { scroll-behavior: auto !important; }
-      ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-      * { scrollbar-width: none !important; }
-    `;
-    document.head.appendChild(cleanStyleTag);
+    cleanStyleTag.textContent = CLEAN_CAPTURE_CSS;
+    (document.head || document.documentElement).appendChild(cleanStyleTag);
   }
 
   function removeCaptureCleanStyle() {
@@ -273,8 +522,6 @@ function initScreenyContent() {
   async function handleScrollToSlice(y: number, sliceIndex: number, totalSlices: number, hideSticky: boolean) {
     if (sliceIndex === 0) {
       restoreStickyElements();
-    } else if (hideSticky) {
-      hideStickyElements();
     }
 
     if (activeScroller) {
@@ -283,8 +530,22 @@ function initScreenyContent() {
       window.scrollTo(0, y);
     }
 
+    // Let scroll listeners & lazy sticky headers react before sweeping overlays!
+    await nextFrames(2);
+
+    // Always suppress third-party extension overlays on every slice (including slice 0)
+    hideExtensionOverlays();
+
+    if (hideSticky) {
+      if (sliceIndex === 0) {
+        hideFloatingWidgetsOnSliceZero();
+      } else {
+        hideStickyElements();
+      }
+    }
+
     showProgressCapsule(sliceIndex, totalSlices);
-    await nextFrames(3);
+    await nextFrames(2);
 
     const actualY = activeScroller ? activeScroller.scrollTop : window.scrollY;
     return { actualY };
@@ -598,6 +859,7 @@ function initScreenyContent() {
         (el.tagName.toLowerCase() + (el.id ? `#${el.id}` : ''));
       enterInteractiveMode('none');
       setHudHidden(true);
+      hideExtensionOverlays();
       window.setTimeout(() => {
         chrome.runtime.sendMessage({
           type: 'ELEMENT_PICKED',
@@ -677,6 +939,13 @@ function initScreenyContent() {
         }
         case 'SET_HUD_HIDDEN': {
           setHudHidden(cmd.hidden);
+          if (cmd.hidden) {
+            hideExtensionOverlays();
+          } else if (!activeScroller) {
+            // Single viewport / element capture finished -> restore extension overlays
+            restoreStickyElements();
+            removeCaptureCleanStyle();
+          }
           await nextFrames(2);
           sendResponse({ ok: true });
           break;
@@ -704,6 +973,10 @@ function initScreenyContent() {
         }
         case 'SHUTTER_FLASH': {
           setHudHidden(false);
+          if (!activeScroller) {
+            restoreStickyElements();
+            removeCaptureCleanStyle();
+          }
           triggerShutterFlash();
           sendResponse({ ok: true });
           break;
