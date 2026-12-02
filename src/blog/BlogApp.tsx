@@ -447,14 +447,7 @@ export const BlogApp: React.FC = () => {
             , hear one quiet mechanical shutter snap, and paste a 2× PNG straight into your deck, issue tracker, or X draft—zero retouching, zero cloud upload, zero repeated headers.
           </p>
           <p className="mt-4 text-[16px] leading-[1.8] text-[#635d58]">
-            Every piece of this pipeline runs locally in your browser via Chrome Manifest V3 and IndexedDB. If you want to inspect the visual grammar behind the Pocket Camera and motion curves, check out the{' '}
-            <a
-              href="./brand.html"
-              className="font-medium text-[#1a1817] underline decoration-[#d6d3d1] underline-offset-[3px] transition-colors hover:decoration-[#1a1817]"
-            >
-              Brand &amp; Identity manual
-            </a>
-            —or jump straight into the live Studio demo below.
+            Every piece of this pipeline runs locally in your browser via Chrome Manifest V3 and IndexedDB. If you want to inspect the visual grammar behind the Pocket Camera and motion curves, check out the Brand &amp; Identity manual—or jump straight into the live Studio demo below.
           </p>
 
           {/* Quiet Editorial Footer Card */}
@@ -464,20 +457,20 @@ export const BlogApp: React.FC = () => {
                 <ScreenyMascot variant="badge" size={34} interactive={false} />
                 <div className="min-w-0">
                   <div className="text-[14.5px] font-medium tracking-[-0.015em] text-[#1a1817]">
-                    More from Screeny Engineering
+                    Try Screeny locally
                   </div>
                   <div className="text-[13px] text-[#635d58]">
-                    Read our agent memory notes or try Studio.
+                    Try Studio or inspect the brand kit.
                   </div>
                 </div>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
                 <a
-                  href="./agent-memory.html"
+                  href="./brand.html"
                   className="press press-compact focus-ring inline-flex h-9 shrink-0 items-center rounded-full bg-white px-3.5 font-rounded text-[12.5px] font-bold text-[#1a1817] no-underline ring-1 ring-[#e7e5e4] hover:bg-[#f5f5f4]"
                 >
-                  Agent Memory
+                  Brand Kit
                 </a>
                 <a
                   href="./studio.html?demo=1"
