@@ -173,11 +173,11 @@ export const NoiseToSignalSpread: React.FC = () => {
                     <rect x="199" y="93" width="69" height="26" rx="5" fill="#F5F5F4" stroke="#E7E5E4" strokeWidth="0.9" />
 
                     {/* Crisp 100vh fold hairline marker on left margin */}
-                    <line x1="20" y1="128" x2="36" y2="128" stroke="#928C88" strokeWidth="1" />
+                    <line x1="25" y1="128" x2="36" y2="128" stroke="#928C88" strokeWidth="1" />
                     <text
-                      x="16"
+                      x="2"
                       y="131"
-                      textAnchor="end"
+                      textAnchor="start"
                       fill="#928C88"
                       fontSize="8.5"
                       fontFamily="'SF Mono', ui-monospace, monospace"
@@ -940,7 +940,7 @@ export const ShutterEclipseSpread: React.FC = () => {
             <rect x="200" y="18" width="276" height="156" rx="12" fill="#FFFFFF" fillOpacity="0.86" />
             <text
               x="248"
-              y="35"
+              y="14"
               textAnchor="middle"
               fill="#928C88"
               fontSize="9"
@@ -994,8 +994,8 @@ export const ShutterEclipseSpread: React.FC = () => {
             <text x="6" y="126" fill="#635D58" fontSize="10.5" fontFamily="'SF Mono', ui-monospace, monospace">
               HUD PILL
             </text>
-            <text x="148" y="156" fill="#928C88" fontSize="8.5" fontFamily="'SF Mono', ui-monospace, monospace">
-              hidden
+            <text x="321" y="152" textAnchor="middle" fill="#928C88" fontSize="8.5" fontFamily="'SF Mono', ui-monospace, monospace">
+              HUD hidden (opacity: 0)
             </text>
 
             {/* TOP TRACK: Shutter Pulse at 34ms */}
