@@ -13,7 +13,7 @@ export const NoiseToSignalSpread: React.FC = () => {
   const isSpa = arch === 'spa';
 
   return (
-    <div className="relative left-1/2 my-12 w-[min(860px,calc(100vw-40px))] -translate-x-1/2">
+    <div className="relative left-1/2 my-12 w-[min(820px,calc(100vw-40px))] -translate-x-1/2 xl:w-[780px] 2xl:w-[860px]">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* -------- LEFT INSIGHT: ABSTRACT DOM BRANCH PATH -------- */}
         <div className="flex flex-col">
@@ -377,7 +377,7 @@ export const ExposureGateSpread: React.FC = () => {
   const gateX = frames[activeFrame].x - 7;
 
   return (
-    <figure className="relative left-1/2 my-11 w-[min(820px,calc(100vw-40px))] -translate-x-1/2">
+    <figure className="relative left-1/2 my-11 w-[min(800px,calc(100vw-40px))] -translate-x-1/2 xl:w-[780px] 2xl:w-[820px]">
       <div className="rounded-[22px] bg-[#f5f5f4] px-6 pt-6 pb-7 sm:px-9">
         {/* Quiet top bar */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
@@ -631,7 +631,7 @@ export const OpticalLoupeSpread: React.FC = () => {
   const cellSize = dpr === 2 ? 12 : dpr === 1.5 ? 16 : 22;
 
   return (
-    <div className="relative left-1/2 my-11 w-[min(860px,calc(100vw-40px))] -translate-x-1/2">
+    <div className="relative left-1/2 my-11 w-[min(820px,calc(100vw-40px))] -translate-x-1/2 xl:w-[780px] 2xl:w-[860px]">
       {/* Quiet centered DPR selector pill */}
       <div className="mb-4 flex items-center justify-between px-1">
         <span className="text-[12.5px] font-medium text-[#928c88]">12× Optical Seam Loupe</span>
@@ -835,7 +835,7 @@ export const ShutterEclipseSpread: React.FC = () => {
   const active = ECLIPSE_BEATS[beat];
 
   return (
-    <figure className="relative left-1/2 my-11 w-[min(820px,calc(100vw-40px))] -translate-x-1/2">
+    <figure className="relative left-1/2 my-11 w-[min(800px,calc(100vw-40px))] -translate-x-1/2 xl:w-[780px] 2xl:w-[820px]">
       <div className="rounded-[22px] bg-[#f5f5f4] px-6 pt-6 pb-7 sm:px-9">
         {/* Quiet top bar */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -987,7 +987,7 @@ export const ConcentricBlueprintSpread: React.FC = () => {
   const outerR = concentric ? innerR + padding : innerR;
 
   return (
-    <figure className="relative left-1/2 my-11 w-[min(820px,calc(100vw-40px))] -translate-x-1/2">
+    <figure className="relative left-1/2 my-11 w-[min(800px,calc(100vw-40px))] -translate-x-1/2 xl:w-[780px] 2xl:w-[820px]">
       <div className="rounded-[22px] bg-[#f5f5f4] px-6 pt-6 pb-7 sm:px-9">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-0.5 rounded-full bg-white p-0.5 ring-1 ring-[#e7e5e4]">
