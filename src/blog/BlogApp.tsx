@@ -27,9 +27,16 @@ import {
   ShadowHudCycleDiagram,
   StickyStitchDiagram,
 } from './EssayDiagrams';
+import {
+  CaptureArchitectureStepper,
+  CaptureLatencyProfileChart,
+  FlowPipelineFlowchart,
+  ScrollStitchFlowchart,
+} from './FlowchartDiagrams';
 
 type SectionId =
   | 'broken'
+  | 'architecture'
   | 'scroller'
   | 'sticky'
   | 'subpixel'
@@ -40,6 +47,7 @@ type SectionId =
 
 const TOC_ITEMS: Array<{ id: SectionId; label: string }> = [
   { id: 'broken', label: 'Why captures break' },
+  { id: 'architecture', label: 'Architecture overview' },
   { id: 'scroller', label: 'Finding the real scroller' },
   { id: 'sticky', label: 'The slice-zero sticky rule' },
   { id: 'subpixel', label: 'Subpixel 2× DPR math' },
@@ -269,6 +277,28 @@ export const BlogApp: React.FC = () => {
           </p>
         </section>
 
+        {/* ================= SECTION 1B: ARCHITECTURE OVERVIEW ================= */}
+        <section id="architecture" className="mt-14 scroll-mt-16">
+          <h2 className="text-[20px] font-medium tracking-[-0.025em] text-[#1a1817]">
+            Architecture of a clean capture
+          </h2>
+          <p className="mt-4 text-[16px] leading-[1.8] text-[#635d58]">
+            Rather than cramming scroll logic, image stitching, and UI chrome into a single injected script, Screeny splits capture work across five small local responsibilities under Chrome Manifest V3. Step through the diagram below—or click any node—to see how a single{' '}
+            <code className="font-mono-meta rounded bg-[#f5f5f4] px-1.5 py-0.5 text-[13.5px] text-[#1a1817]">
+              ⌥⇧F
+            </code>{' '}
+            press travels through the extension.
+          </p>
+
+          <CaptureArchitectureStepper />
+
+          <p className="mt-4 text-[16px] leading-[1.8] text-[#635d58]">
+            Most of the wall-clock time sits in the middle of that loop while Chromium composites each 2× viewport slice. Scanning the DOM, hiding overlays, blitting the canvas, and restoring styles stay nearly free:
+          </p>
+
+          <CaptureLatencyProfileChart />
+        </section>
+
         {/* ================= SECTION 2 ================= */}
         <section id="scroller" className="mt-14 scroll-mt-16">
           <h2 className="text-[20px] font-medium tracking-[-0.025em] text-[#1a1817]">
@@ -325,6 +355,8 @@ export const BlogApp: React.FC = () => {
             for slices 2 through N—preserving layout height so nothing reflows underneath while keeping every lower section spotless.
           </p>
 
+          <ScrollStitchFlowchart />
+
           <StickyStitchDiagram />
 
           <p className="mt-4 text-[16px] leading-[1.8] text-[#635d58]">
@@ -376,6 +408,8 @@ export const BlogApp: React.FC = () => {
             on the very next tick still catches a ghost frame because Chromium’s compositor hasn’t painted yet. Waiting exactly{' '}
             <strong className="font-medium text-[#1a1817]">two animation frames</strong> (~32ms) guarantees a clean backing buffer before the shutter fires.
           </p>
+
+          <FlowPipelineFlowchart />
 
           <ShadowHudCycleDiagram />
         </section>
