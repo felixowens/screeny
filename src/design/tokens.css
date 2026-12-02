@@ -1,0 +1,372 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Screeny Design Tokens — Inspired by Agenti-quette's warm tactile precision
+   ========================================================================== */
+
+:root {
+  /* Warm paper & stone surfaces */
+  --bg-canvas: #ffffff;
+  --bg-quiet: #fafaf9;
+  --bg-stone: #f5f5f4;
+  --bg-stone-hover: #ecebe9;
+  --bg-wash: rgba(26, 24, 23, 0.06);
+  --bg-wash-soft: rgba(26, 24, 23, 0.04);
+  --bg-wash-strong: rgba(26, 24, 23, 0.1);
+
+  /* Warm ink hierarchy (never harsh #000) */
+  --ink-primary: #1a1817;
+  --ink-secondary: #635d58;
+  --ink-tertiary: #928c88;
+  --ink-quaternary: #c3bdbb;
+
+  /* Hairlines */
+  --hairline: #e7e5e4;
+  --hairline-soft: rgba(26, 24, 23, 0.08);
+  --outline-img: rgba(0, 0, 0, 0.09);
+
+  /* Joyful enamel-pin spot accents */
+  --accent-orange: #ff5a1f;
+  --accent-cobalt: #155dfc;
+  --accent-blue: #2488f5;
+  --accent-emerald: #00c46a;
+  --accent-violet: #7c3aed;
+  --accent-coral: #ff5e63;
+  --accent-rose: #f43f5e;
+
+  /* Typography */
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  /* Motion curves — strong custom curves from agentiquette.dev + Emil's craft */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring-release: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-fast: cubic-bezier(0.62, 0.61, 0.02, 1);
+  --ease-slot: cubic-bezier(0.5, 0, 0, 1);
+  --ease-pop: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Asymmetric tactile press physics */
+  --press: scale 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  --press-scale: 0.96;
+
+  /* Layered ambient shadows (shadows over hard borders) */
+  --shadow-card:
+    0 1px 2px rgba(26, 24, 23, 0.04),
+    0 4px 14px rgba(26, 24, 23, 0.05),
+    0 0 0 1px rgba(26, 24, 23, 0.06);
+  --shadow-float:
+    0 2px 6px rgba(26, 24, 23, 0.06),
+    0 12px 32px rgba(26, 24, 23, 0.1),
+    0 0 0 1px rgba(26, 24, 23, 0.07);
+  --shadow-pill-dark:
+    0 4px 12px rgba(0, 0, 0, 0.16),
+    0 16px 36px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.screeny-popup-body {
+  width: 368px;
+  min-height: 540px;
+  max-height: 600px;
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+.screeny-studio-body {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  overflow-x: hidden;
+}
+
+/* Typography helpers */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-rounded {
+  font-family: var(--font-rounded);
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* Asymmetric tactile press physics (.press & .press-wide) */
+.press {
+  --press-scale: 0.96;
+  transition:
+    color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    opacity 150ms var(--ease-out),
+    var(--press);
+}
+
+.press-compact {
+  --press-scale: 0.95;
+}
+
+.press-wide {
+  --press-scale: 0.985;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press:active:not(:disabled):not([aria-disabled="true"]) {
+    --press: scale 110ms ease-out;
+    scale: var(--press-scale);
+  }
+}
+
+/* Extended hit area for compact 28-32px controls (reaches ~40x40px target) */
+.hit-extend {
+  position: relative;
+}
+.hit-extend::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+/* Focus rings matching agentiquette's blue-400 */
+.focus-ring:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* Hover gating for fine pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .row-hover:hover {
+    background-color: var(--bg-quiet);
+  }
+  .row-hover:hover .row-chevron {
+    transform: translateX(2.5px);
+    color: var(--ink-secondary);
+  }
+  .row-hover:hover .row-icon {
+    transform: scale(1.06) rotate(-2.5deg);
+  }
+  .pill-hover:hover {
+    background-color: var(--bg-stone-hover);
+    color: var(--ink-primary);
+  }
+}
+
+.row-chevron {
+  transition: transform 180ms var(--ease-out), color 160ms ease;
+}
+
+.row-icon {
+  transition: transform 220ms var(--ease-spring-release);
+}
+
+/* Crisp warm custom scrollbars */
+.warm-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline) transparent;
+}
+.warm-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.warm-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.warm-scroll::-webkit-scrollbar-thumb {
+  background: var(--hairline);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+.warm-scroll::-webkit-scrollbar-thumb:hover {
+  background: #c7c2bd;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Subtle dot-grid stage pattern (echoing agentiquette's demo cards) */
+.stage-dot-grid {
+  background-color: #fafaf9;
+  background-image: radial-gradient(rgba(26, 24, 23, 0.11) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Image outline rule (pure neutral black/white 10% alpha) */
+.img-outline {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* Blur-bridged slot swap animations */
+@keyframes screeny-slot-in {
+  0% {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(85%);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+@keyframes screeny-slot-out {
+  0% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(-85%);
+  }
+}
+
+@keyframes screeny-rise-in {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes screeny-focus-in {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
+  }
+}
+
+@keyframes screeny-mascot-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes screeny-shadow-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.16;
+  }
+  50% {
+    transform: scale(0.88);
+    opacity: 0.1;
+  }
+}
+
+.animate-mascot-bob {
+  animation: screeny-mascot-bob 2.8s ease-in-out infinite;
+}
+
+.animate-shadow-pulse {
+  animation: screeny-shadow-pulse 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Clean hairlines */
+.hairline-b {
+  border-bottom: 1px solid var(--hairline);
+}
+.hairline-t {
+  border-top: 1px solid var(--hairline);
+}
+.hairline-r {
+  border-right: 1px solid var(--hairline);
+}
+.hairline-l {
+  border-left: 1px solid var(--hairline);
+}
+
+/* Range slider — tactile Family/Apple feel */
+input[type="range"].screeny-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--hairline);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].screeny-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid rgba(26, 24, 23, 0.22);
+  box-shadow: 0 1px 4px rgba(26, 24, 23, 0.16);
+  transition: transform 140ms var(--ease-out), border-color 140ms ease;
+}
+
+input[type="range"].screeny-slider::-webkit-slider-thumb:hover {
+  border-color: var(--ink-primary);
+  transform: scale(1.08);
+}
+
+input[type="range"].screeny-slider:active::-webkit-slider-thumb {
+  transform: scale(0.95);
+  border-color: var(--accent-orange);
+}
+
+/* Reduced motion collapses choreography & transforms while keeping clarity */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press: scale 0s;
+  }
+  .animate-mascot-bob,
+  .animate-shadow-pulse {
+    animation: none;
+  }
+  .row-chevron,
+  .row-icon {
+    transition: none;
+  }
+}

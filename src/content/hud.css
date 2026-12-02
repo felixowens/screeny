@@ -1,0 +1,344 @@
+/* ==========================================================================
+   Screeny In-Page Shadow DOM HUD — Agenti-quette dark capsule & tactile craft
+   ========================================================================== */
+
+:host {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.hud-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hud-layer.is-hidden {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* Subtle shutter confirmation rim flash (never harsh full-white blind) */
+.shutter-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 0 4px rgba(255, 90, 31, 0.85), inset 0 0 48px rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.shutter-flash.is-active {
+  opacity: 1;
+  transition: opacity 40ms ease-out;
+}
+
+/* ==========================================================================
+   Floating Dark Pill (Capture Progress / Flow Recorder / Prep Bar)
+   ========================================================================== */
+.pill-anchor {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 5px 6px 5px 12px;
+  border-radius: 999px;
+  background: rgba(26, 24, 23, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.2),
+    0 18px 42px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  user-select: none;
+  animation: pill-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pill-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.pill-drag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 28px;
+  cursor: grab;
+  color: rgba(255, 255, 255, 0.38);
+  transition: color 140ms ease;
+}
+
+.pill-drag:hover {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.pill-drag:active {
+  cursor: grabbing;
+}
+
+.rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ff5a1f;
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.24);
+  animation: rec-pulse 1.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes rec-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.84);
+    opacity: 0.55;
+  }
+}
+
+/* Mini fanned thumbnail deck inside Flow HUD pill */
+.thumb-fan {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  margin: 0 2px;
+}
+
+.thumb-card {
+  width: 34px;
+  height: 24px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1.5px solid #ffffff;
+  background: #2f2c2a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.thumb-card + .thumb-card {
+  margin-left: -18px;
+}
+
+.thumb-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.step-count {
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  padding: 0 2px;
+}
+
+.step-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.58);
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 1px;
+}
+
+.pill-btn {
+  appearance: none;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.88);
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    scale 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pill-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.pill-btn:active {
+  transition: scale 100ms ease-out;
+  scale: 0.94;
+}
+
+.pill-btn.is-on {
+  background: rgba(0, 196, 106, 0.2);
+  color: #6ee7b7;
+}
+
+.pill-btn.is-snap {
+  background: #ff5a1f;
+  color: #ffffff;
+  padding: 0 13px;
+}
+
+.pill-btn.is-snap:hover {
+  background: #ff6c36;
+}
+
+.pill-btn.is-done {
+  background: #ffffff;
+  color: #1a1817;
+  padding: 0 13px;
+}
+
+.pill-btn.is-done:hover {
+  background: #f5f5f4;
+}
+
+.pill-btn.is-icon {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.pill-btn.is-icon:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* Progress capsule bar */
+.progress-track {
+  width: 84px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff5a1f, #ff8748);
+  transition: width 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ==========================================================================
+   Element Picker & Prep Mode Highlight Box
+   ========================================================================== */
+.picker-box {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 8px;
+  border: 2px solid #2488f5;
+  background: rgba(36, 136, 245, 0.08);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 8px 24px rgba(36, 136, 245, 0.16);
+  transition:
+    transform 110ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 110ms cubic-bezier(0.23, 1, 0.32, 1),
+    height 110ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 120ms ease;
+  will-change: transform, width, height;
+}
+
+.picker-box.mode-zap {
+  border-color: #ff5e63;
+  background: rgba(255, 94, 99, 0.1);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 8px 24px rgba(255, 94, 99, 0.18);
+}
+
+.picker-box.mode-blur {
+  border-color: #7c3aed;
+  background: rgba(124, 58, 237, 0.1);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 8px 24px rgba(124, 58, 237, 0.18);
+}
+
+.picker-tag {
+  position: fixed;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #1a1817;
+  color: #ffffff;
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+  white-space: nowrap;
+  transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1), opacity 120ms ease;
+}
+
+.picker-tag .tag-dim {
+  color: rgba(255, 255, 255, 0.62);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .picker-box,
+  .picker-tag,
+  .rec-dot {
+    animation: none !important;
+    transition: opacity 140ms ease !important;
+  }
+}
