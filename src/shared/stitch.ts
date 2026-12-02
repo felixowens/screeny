@@ -1,3 +1,5 @@
+import { encodeLosslessPngBytes } from './image-optimize';
+
 /**
  * High-DPI pixel-exact screenshot stitching, cropping, and thumbnail generation.
  * Works natively inside Chrome MV3 Service Workers via OffscreenCanvas + createImageBitmap,
@@ -64,6 +66,33 @@ function makeCanvas(width: number, height: number): OffscreenCanvas | HTMLCanvas
   return el;
 }
 
+async function encodeCaptureForStorage(canvas: OffscreenCanvas | HTMLCanvasElement): Promise<string> {
+  const pixelCount = canvas.width * canvas.height;
+  // For large full-page captures (>2.2M px, e.g. 2x tall feeds), WebP Q95 is ~8x-12x smaller
+  // in IndexedDB and opens Studio much faster while keeping Retina text razor-sharp.
+  if (pixelCount > 2_200_000) {
+    try {
+      const webp = await canvasToDataUrl(canvas, 'image/webp', 0.95);
+      if (webp.startsWith('data:image/webp')) return webp;
+    } catch {
+      // fall through to lossless PNG
+    }
+  }
+  // For standard viewports/elements, strip useless alpha (RGB24) + adaptive Paeth PNG
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }) as
+    | OffscreenCanvasRenderingContext2D
+    | CanvasRenderingContext2D
+    | null;
+  if (ctx) {
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const optBytes = encodeLosslessPngBytes(imgData.data, canvas.width, canvas.height);
+    const nativeUrl = await canvasToDataUrl(canvas, 'image/png');
+    const optUrl = await blobToDataUrl(new Blob([optBytes], { type: 'image/png' }));
+    return optUrl.length < nativeUrl.length ? optUrl : nativeUrl;
+  }
+  return canvasToDataUrl(canvas, 'image/png');
+}
+
 export async function createThumbnail(
   source: ImageBitmap | OffscreenCanvas | HTMLCanvasElement,
   maxWidth = 320,
@@ -83,6 +112,12 @@ export async function createThumbnail(
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(source, 0, 0, sw, cropH, 0, 0, tw, th);
+  try {
+    const webp = await canvasToDataUrl(thumb, 'image/webp', 0.82);
+    if (webp.startsWith('data:image/webp')) return webp;
+  } catch {
+    // fallback to jpeg
+  }
   return canvasToDataUrl(thumb, 'image/jpeg', 0.82);
 }
 
@@ -129,7 +164,7 @@ export async function stitchFullPage(input: StitchInput): Promise<StitchResult> 
     bmp.close();
   }
 
-  const dataUrl = await canvasToDataUrl(outCanvas, 'image/png');
+  const dataUrl = await encodeCaptureForStorage(outCanvas);
   const thumbDataUrl = await createThumbnail(outCanvas);
   return {
     dataUrl,
@@ -163,7 +198,7 @@ export async function cropElementCapture(
   ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, sw, sh);
   bmp.close();
 
-  const dataUrl = await canvasToDataUrl(out, 'image/png');
+  const dataUrl = await encodeCaptureForStorage(out);
   const thumbDataUrl = await createThumbnail(out);
   return { dataUrl, thumbDataUrl, width: sw, height: sh };
 }
@@ -173,9 +208,26 @@ export async function processViewportCapture(viewportDataUrl: string): Promise<S
   const width = bmp.width;
   const height = bmp.height;
   const thumbDataUrl = await createThumbnail(bmp);
+
+  // Optimize raw viewport PNG for leaner IndexedDB storage
+  let optimizedDataUrl = viewportDataUrl;
+  try {
+    const c = makeCanvas(width, height);
+    const ctx = c.getContext('2d') as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null;
+    if (ctx) {
+      ctx.drawImage(bmp, 0, 0);
+      const encoded = await encodeCaptureForStorage(c);
+      if (encoded.length < viewportDataUrl.length) {
+        optimizedDataUrl = encoded;
+      }
+    }
+  } catch {
+    // keep raw capture on fallback
+  }
+
   bmp.close();
   return {
-    dataUrl: viewportDataUrl,
+    dataUrl: optimizedDataUrl,
     thumbDataUrl,
     width,
     height,

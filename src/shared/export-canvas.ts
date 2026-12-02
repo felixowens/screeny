@@ -1,4 +1,9 @@
-import { zipSync, strToU8 } from 'fflate';
+import { zipSync, strToU8, type Zippable } from 'fflate';
+import {
+  DEFAULT_EXPORT_OPTIONS,
+  exportOptimizedImage,
+  type ExportOptions,
+} from './image-optimize';
 import type {
   BackdropId,
   BlurRect,
@@ -654,62 +659,75 @@ function slugify(input: string): string {
   );
 }
 
-async function dataUrlToPngBytes(dataUrl: string): Promise<Uint8Array> {
-  if (dataUrl.startsWith('data:image/png')) {
-    const res = await fetch(dataUrl);
-    return new Uint8Array(await res.arrayBuffer());
-  }
-  // Convert SVG / JPEG to crisp PNG via canvas for Mobbin-ready ZIP exports
+async function dataUrlToOptimizedBytes(
+  dataUrl: string,
+  options: ExportOptions,
+): Promise<{ bytes: Uint8Array; ext: 'png' | 'webp' | 'jpg' }> {
   const img = await loadImage(dataUrl);
   const c = document.createElement('canvas');
   c.width = img.naturalWidth || 1440;
   c.height = img.naturalHeight || 900;
   const ctx = c.getContext('2d')!;
   ctx.drawImage(img, 0, 0);
-  const blob = await canvasToBlob(c, 'image/png');
-  return new Uint8Array(await blob.arrayBuffer());
+  const exported = await exportOptimizedImage(c, options);
+  return {
+    bytes: new Uint8Array(await exported.blob.arrayBuffer()),
+    ext: exported.ext,
+  };
 }
 
 /**
- * Exports a Mobbin-ready ZIP bundle containing:
- * - 01-<step>.png, 02-<step>.png, ... (individual clean high-res screens)
- * - flow-board.png (the composed Flow Board presentation)
+ * Exports an optimized Mobbin-ready ZIP bundle containing:
+ * - screens/01-<step>.<ext>, 02-<step>.<ext>, ... (individual optimized screens)
+ * - flow-board.<ext> (the composed Flow Board presentation)
  * - flow.json (structured metadata manifest)
  */
-export async function exportFlowZip(flow: FlowSession, boardSettings: FlowBoardSettings): Promise<void> {
-  const files: Record<string, Uint8Array> = {};
+export async function exportFlowZip(
+  flow: FlowSession,
+  boardSettings: FlowBoardSettings,
+  exportOptions: ExportOptions = DEFAULT_EXPORT_OPTIONS,
+): Promise<{ totalBytes: number; ext: string }> {
+  const files: Zippable = {};
+  const manifestSteps = [];
 
   for (let i = 0; i < flow.steps.length; i++) {
     const step = flow.steps[i];
     const num = String(i + 1).padStart(2, '0');
-    const name = `${num}-${slugify(step.label)}.png`;
-    files[`screens/${name}`] = await dataUrlToPngBytes(step.dataUrl);
+    const encoded = await dataUrlToOptimizedBytes(step.dataUrl, exportOptions);
+    const name = `${num}-${slugify(step.label)}.${encoded.ext}`;
+    // Store already-compressed images at level 0 so ZIP packing is instant
+    files[`screens/${name}`] = [encoded.bytes, { level: 0 }];
+    manifestSteps.push({
+      index: i + 1,
+      file: `screens/${name}`,
+      label: step.label,
+      url: step.url,
+      kind: step.kind,
+      width: step.width,
+      height: step.height,
+    });
   }
 
   const boardCanvas = await renderFlowBoardCanvas(flow, boardSettings);
-  const boardBlob = await canvasToBlob(boardCanvas, 'image/png');
-  files['flow-board.png'] = new Uint8Array(await boardBlob.arrayBuffer());
+  const boardEncoded = await exportOptimizedImage(boardCanvas, exportOptions);
+  const boardBytes = new Uint8Array(await boardEncoded.blob.arrayBuffer());
+  files[`flow-board.${boardEncoded.ext}`] = [boardBytes, { level: 0 }];
 
   const manifest = {
     title: flow.title,
     exportedAt: new Date().toISOString(),
     generator: 'Screeny',
+    format: exportOptions.format,
+    scale: `${exportOptions.scale}x`,
     stepCount: flow.steps.length,
-    steps: flow.steps.map((s, idx) => ({
-      index: idx + 1,
-      file: `screens/${String(idx + 1).padStart(2, '0')}-${slugify(s.label)}.png`,
-      label: s.label,
-      url: s.url,
-      kind: s.kind,
-      width: s.width,
-      height: s.height,
-    })),
+    steps: manifestSteps,
   };
-  files['flow.json'] = strToU8(JSON.stringify(manifest, null, 2));
+  files['flow.json'] = [strToU8(JSON.stringify(manifest, null, 2)), { level: 6 }];
 
-  const zipped = zipSync(files, { level: 6 });
+  const zipped = zipSync(files);
   const zipBytes = new Uint8Array(zipped.byteLength);
   zipBytes.set(zipped);
   const blob = new Blob([zipBytes], { type: 'application/zip' });
   triggerBlobDownload(blob, `${slugify(flow.title)}-mobbin-bundle.zip`);
+  return { totalBytes: blob.size, ext: boardEncoded.ext };
 }
