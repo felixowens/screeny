@@ -268,7 +268,7 @@ export const NoiseToSignalSpread: React.FC = () => {
               Fixed chrome stamps across every fold.
             </h3>
             <p className="mt-1.5 text-[14px] leading-[1.55] text-[#635d58]">
-              Sticky headers, cookie banners, and floating chat launchers photobomb every stitched tile—forcing manual crops in Figma before you can share.
+              Sticky headers, cookie banners, and chat widgets stamp across every tile—forcing manual crops.
             </p>
           </div>
 
@@ -794,7 +794,7 @@ export const OpticalLoupeSpread: React.FC = () => {
 
           <p className="text-balance mt-4 text-center text-[15px] leading-[1.45] text-[#635d58]">
             Snapping <code className="font-mono-meta text-[13px] text-[#1a1817]">srcY</code> via{' '}
-            <strong className="font-semibold text-[#1a1817]">Math.round(px × {dpr})</strong> locks borders razor-sharp.
+            <strong className="whitespace-nowrap font-semibold text-[#1a1817]">Math.round(px × {dpr})</strong> locks borders razor-sharp.
           </p>
         </div>
       </div>
@@ -808,9 +808,9 @@ export const OpticalLoupeSpread: React.FC = () => {
 // for 2× rAF frames while the Signal-Red shutter pulse fires cleanly inside.
 // =============================================================================
 const ECLIPSE_BEATS = [
-  { x: 66, ms: '0ms', note: 'HUD dips out' },
-  { x: 224, ms: '16ms', note: 'rAF flush 1' },
-  { x: 382, ms: '34ms', note: 'Shutter fires' },
+  { x: 102, ms: '0ms', note: 'HUD dips out' },
+  { x: 248, ms: '16ms', note: 'rAF flush 1' },
+  { x: 394, ms: '34ms', note: 'Shutter fires' },
   { x: 540, ms: '42ms', note: 'HUD springs back' },
 ];
 
@@ -883,7 +883,7 @@ export const ShutterEclipseSpread: React.FC = () => {
             aria-label="Dual-track 42ms timeline showing the Shadow DOM HUD dipping below visibility while captureVisibleTab fires cleanly"
           >
             {/* Clean eclipse safe-window vertical band */}
-            <rect x="224" y="24" width="236" height="148" rx="12" fill="#FFFFFF" fillOpacity="0.82" />
+            <rect x="248" y="24" width="224" height="148" rx="12" fill="#FFFFFF" fillOpacity="0.82" />
 
             {/* 4 crisp vertical millisecond ticks */}
             {ECLIPSE_BEATS.map((b, i) => (
@@ -912,9 +912,9 @@ export const ShutterEclipseSpread: React.FC = () => {
               </g>
             ))}
 
-            {/* Track labels on far left (whisper-minimal) */}
+            {/* Track labels on far left with generous margin */}
             <text
-              x="16"
+              x="6"
               y="64"
               fill="#635D58"
               fontSize="10.5"
@@ -923,8 +923,8 @@ export const ShutterEclipseSpread: React.FC = () => {
               SHUTTER
             </text>
             <text
-              x="16"
-              y="128"
+              x="6"
+              y="126"
               fill="#635D58"
               fontSize="10.5"
               fontFamily="'SF Mono', ui-monospace, monospace"
@@ -934,32 +934,32 @@ export const ShutterEclipseSpread: React.FC = () => {
 
             {/* TOP TRACK: Host Compositor + Vivid Signal-Red Shutter Pulse at 34ms */}
             <path
-              d="M78 60 H350 C366 60, 370 30, 382 30 C394 30, 398 60, 414 60 H584"
+              d="M86 60 H362 C378 60, 382 30, 394 30 C406 30, 410 60, 426 60 H592"
               stroke="#FF4F17"
               strokeWidth="1.8"
               strokeLinecap="round"
             />
-            <circle cx="382" cy="30" r="6" fill="#FF4F17" />
-            <circle cx="382" cy="30" r="12" stroke="#FF4F17" strokeOpacity="0.25" strokeWidth="1.2" />
+            <circle cx="394" cy="30" r="6" fill="#FF4F17" />
+            <circle cx="394" cy="30" r="12" stroke="#FF4F17" strokeOpacity="0.25" strokeWidth="1.2" />
 
             {/* BOTTOM TRACK: Shadow DOM HUD dipping below visibility baseline from 0ms -> 42ms */}
             <path
-              d="M78 122 H112 Q126 122 132 136 L138 148 Q144 160 158 160 H482 Q496 160 502 148 L508 136 Q514 122 528 122 H584"
+              d="M86 122 H132 Q146 122 152 136 L158 148 Q164 160 178 160 H482 Q496 160 502 148 L508 136 Q514 122 528 122 H592"
               stroke="#1A1817"
               strokeWidth="1.6"
               strokeLinecap="round"
             />
             {/* Dashed visibility threshold line */}
-            <line x1="120" y1="122" x2="520" y2="122" stroke="#928C88" strokeOpacity="0.45" strokeWidth="1" strokeDasharray="3 3" />
+            <line x1="140" y1="122" x2="520" y2="122" stroke="#928C88" strokeOpacity="0.45" strokeWidth="1" strokeDasharray="3 3" />
 
             {/* Miniature dark HUD pill sitting on the track before and after the eclipse */}
-            <rect x="66" y="112" width="36" height="18" rx="9" fill="#1A1817" />
-            <circle cx="76" cy="121" r="2.8" fill="#FF4F17" />
-            <rect x="83" y="119" width="12" height="4" rx="2" fill="#FFFFFF" fillOpacity="0.7" />
+            <rect x="84" y="113" width="38" height="18" rx="9" fill="#1A1817" />
+            <circle cx="94" cy="122" r="2.8" fill="#FF4F17" />
+            <rect x="101" y="120" width="13" height="4" rx="2" fill="#FFFFFF" fillOpacity="0.72" />
 
-            <rect x="526" y="112" width="44" height="18" rx="9" fill="#1A1817" />
-            <circle cx="536" cy="121" r="2.8" fill="#FF4F17" />
-            <rect x="543" y="119" width="19" height="4" rx="2" fill="#FFFFFF" fillOpacity="0.85" />
+            <rect x="526" y="113" width="46" height="18" rx="9" fill="#1A1817" />
+            <circle cx="536" cy="122" r="2.8" fill="#FF4F17" />
+            <rect x="543" y="120" width="21" height="4" rx="2" fill="#FFFFFF" fillOpacity="0.88" />
 
             {/* Live Scrub Playhead Dot */}
             <motion.g animate={{ x: active.x }} transition={SPRING_PILL}>
