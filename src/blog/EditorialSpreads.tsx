@@ -632,18 +632,26 @@ export const ExposureGateSpread: React.FC = () => {
 
 // =============================================================================
 // SPREAD 3 · WIDE 2-COLUMN OPTICAL LOUPE COMPARISON (SEAM DRIFT vs INTEGER LOCK)
-// Magnifies the 1px stitch boundary inside crisp circular optical loupes!
+// Renders actual enlarged physical pixels along a 1px horizontal card border
+// straddling Slice 3 and Slice 4 — showing true 2-row bilinear gray smear vs 1px snap.
 // =============================================================================
 export const OpticalLoupeSpread: React.FC = () => {
   const [dpr, setDpr] = useState<1 | 1.5 | 2>(2);
 
-  const cellSize = dpr === 2 ? 12 : dpr === 1.5 ? 16 : 22;
+  // Enlarged physical pixel size inside the 12x loupe
+  const pxSize = dpr === 2 ? 12 : dpr === 1.5 ? 16 : 22;
+  const start = 20;
+  const cols = Math.ceil(180 / pxSize);
+  const seamRow = Math.floor(90 / pxSize);
+  const seamY = start + seamRow * pxSize;
+
+  const sampleSrcY = dpr === 1.5 ? '840.5' : dpr === 2 ? '1120.5' : '560.5';
+  const snappedSrcY = dpr === 1.5 ? '840' : dpr === 2 ? '1120' : '560';
 
   return (
     <div className="relative left-1/2 my-11 w-[min(820px,calc(100vw-40px))] -translate-x-1/2 xl:w-[780px] 2xl:w-[860px]">
-      {/* Quiet centered DPR selector pill */}
       <div className="mb-4 flex items-center justify-between px-1">
-        <span className="text-[12.5px] font-medium text-[#928c88]">12× Optical Seam Loupe</span>
+        <span className="text-[12.5px] font-medium text-[#928c88]">12× Optical Pixel Loupe · Card Border Seam</span>
         <div className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f4] p-0.5 ring-1 ring-[#e7e5e4]">
           {([1, 1.5, 2] as const).map((v) => (
             <button
@@ -661,8 +669,14 @@ export const OpticalLoupeSpread: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {/* Left Loupe: Fractional CSS Coordinate Blur Seam */}
-        <div className="flex flex-col justify-between rounded-[22px] bg-[#f5f5f4] px-7 pt-7 pb-7">
+        {/* Left Loupe: Fractional srcY splits a crisp 1px horizontal line across TWO 50% gray rows */}
+        <div className="flex flex-col justify-between rounded-[22px] bg-[#f5f5f4] px-7 pt-6 pb-7">
+          <div className="mb-1 flex justify-center">
+            <span className="tabular font-mono-meta rounded-full bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-[#ff4f17] ring-1 ring-[#ff4f17]/20">
+              srcY = {sampleSrcY}px · bilinear smear
+            </span>
+          </div>
+
           <div className="my-2 flex items-center justify-center">
             <svg
               viewBox="0 0 220 220"
@@ -670,7 +684,7 @@ export const OpticalLoupeSpread: React.FC = () => {
               xmlns="http://www.w3.org/2000/svg"
               className="size-[196px] select-none"
               role="img"
-              aria-label="Magnified pixel loupe showing blurry anti-aliased seam row caused by fractional coordinates"
+              aria-label="12x pixel loupe showing a 1px card border smeared into two 50% gray pixel rows at a fractional seam"
             >
               <defs>
                 <clipPath id="loupe-left">
@@ -681,67 +695,86 @@ export const OpticalLoupeSpread: React.FC = () => {
               <circle cx="110" cy="110" r="92" fill="#FFFFFF" />
 
               <g clipPath="url(#loupe-left)">
-                {/* Upper clean crisp rows */}
-                <rect x="18" y="18" width="184" height="82" fill="#FFFFFF" />
-                <rect x="34" y="64" width="152" height="14" rx="2" fill="#1A1817" />
+                {/* Upper Slice 3 card background (quiet warm tint) */}
+                <rect x="18" y="18" width="184" height={seamY - 18} fill="#FAFAF9" />
+                {/* Lower Slice 4 page background (pure white) */}
+                <rect x="18" y={seamY} width="184" height={204 - seamY} fill="#FFFFFF" />
 
-                {/* Fractional subpixel seam band — blurry anti-aliased smudge! */}
-                <rect x="18" y="100" width="184" height="16" fill="#FF4F17" fillOpacity="0.22" />
-                <rect x="34" y="102" width="152" height="12" fill="#1A1817" fillOpacity="0.28" />
+                {/* Enlarged individual blurred pixel tiles across TWO rows (50% + 42% gray smear!) */}
+                {Array.from({ length: cols }).map((_, c) => {
+                  const x = start + c * pxSize;
+                  return (
+                    <React.Fragment key={c}>
+                      <rect x={x} y={seamY - pxSize} width={pxSize} height={pxSize} fill="#1A1817" fillOpacity="0.46" />
+                      <rect x={x} y={seamY} width={pxSize} height={pxSize} fill="#FF4F17" fillOpacity="0.28" />
+                      <rect x={x} y={seamY} width={pxSize} height={pxSize} fill="#1A1817" fillOpacity="0.32" />
+                    </React.Fragment>
+                  );
+                })}
+
+                {/* Physical pixel grid lines */}
+                {Array.from({ length: cols + 1 }).map((_, i) => (
+                  <React.Fragment key={i}>
+                    <line
+                      x1={start + i * pxSize}
+                      y1="18"
+                      x2={start + i * pxSize}
+                      y2="202"
+                      stroke="#1A1817"
+                      strokeOpacity="0.09"
+                      strokeWidth="0.75"
+                    />
+                    <line
+                      x1="18"
+                      y1={start + i * pxSize}
+                      x2="202"
+                      y2={start + i * pxSize}
+                      stroke="#1A1817"
+                      strokeOpacity="0.09"
+                      strokeWidth="0.75"
+                    />
+                  </React.Fragment>
+                ))}
+
+                {/* Dashed red fractional cut cutting mid-pixel */}
                 <line
                   x1="18"
-                  y1="108"
+                  y1={seamY + pxSize * 0.45}
                   x2="202"
-                  y2="108"
+                  y2={seamY + pxSize * 0.45}
                   stroke="#FF4F17"
                   strokeWidth="1.4"
                   strokeDasharray="4 3"
                 />
 
-                {/* Lower slice slightly shifted by 0.5px */}
-                <rect x="34" y="128" width="110" height="14" rx="2" fill="#635D58" fillOpacity="0.65" />
-                <rect x="34" y="152" width="136" height="10" rx="2" fill="#E7E5E4" />
-
-                {/* Physical pixel grid overlay */}
-                {Array.from({ length: Math.ceil(190 / cellSize) }).map((_, i) => (
-                  <React.Fragment key={i}>
-                    <line
-                      x1={18 + i * cellSize}
-                      y1="18"
-                      x2={18 + i * cellSize}
-                      y2="202"
-                      stroke="#1A1817"
-                      strokeOpacity="0.06"
-                      strokeWidth="0.75"
-                    />
-                    <line
-                      x1="18"
-                      y1={18 + i * cellSize}
-                      x2="202"
-                      y2={18 + i * cellSize}
-                      stroke="#1A1817"
-                      strokeOpacity="0.06"
-                      strokeWidth="0.75"
-                    />
-                  </React.Fragment>
-                ))}
+                {/* Subtle Slice 3 / Slice 4 micro labels */}
+                <text x="110" y="54" textAnchor="middle" fill="#928C88" fontSize="9.5" fontFamily="'SF Mono', ui-monospace, monospace">
+                  SLICE 3 · CARD EDGE
+                </text>
+                <text x="110" y="168" textAnchor="middle" fill="#928C88" fontSize="9.5" fontFamily="'SF Mono', ui-monospace, monospace">
+                  SLICE 4 · +0.5px DRIFT
+                </text>
               </g>
 
-              {/* Machined graphite loupe bezel */}
               <circle cx="110" cy="110" r="92" stroke="#3F3B38" strokeWidth="1.4" />
               <circle cx="110" cy="110" r="98" stroke="#D6D3D1" strokeWidth="0.9" strokeDasharray="3 4" />
-              {/* Signal-Red fractional offset pip */}
-              <circle cx="202" cy="108" r="5" fill="#FF4F17" />
+              <circle cx="202" cy={seamY + pxSize * 0.45} r="5" fill="#FF4F17" />
             </svg>
           </div>
 
-          <p className="text-balance mt-4 text-center text-[15px] leading-[1.45] text-[#635d58]">
-            Fractional CSS blits leave a <strong className="font-semibold text-[#1a1817]">soft 1px seam</strong> where slices straddle a pixel row.
+          <p className="text-balance mt-3 text-center text-[15px] leading-[1.45] text-[#635d58]">
+            Fractional coordinates smear a 1px border across <strong className="font-semibold text-[#1a1817]">two muddy gray rows</strong>.
           </p>
         </div>
 
-        {/* Right Loupe: Integer Physical-Pixel Lock */}
-        <div className="flex flex-col justify-between rounded-[22px] bg-[#f5f5f4] px-7 pt-7 pb-7">
+        {/* Right Loupe: Integer Physical-Pixel Lock keeps the 1px border 100% solid on one exact row */}
+        <div className="flex flex-col justify-between rounded-[22px] bg-[#f5f5f4] px-7 pt-6 pb-7">
+          <div className="mb-1 flex justify-center">
+            <span className="tabular font-mono-meta rounded-full bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-[#155dfc] ring-1 ring-[#155dfc]/20">
+              srcY = {snappedSrcY}px · exact pixel lock
+            </span>
+          </div>
+
           <div className="my-2 flex items-center justify-center">
             <svg
               viewBox="0 0 220 220"
@@ -749,7 +782,7 @@ export const OpticalLoupeSpread: React.FC = () => {
               xmlns="http://www.w3.org/2000/svg"
               className="size-[196px] select-none"
               role="img"
-              aria-label="Magnified pixel loupe showing razor-sharp integer physical pixel stitch alignment"
+              aria-label="12x pixel loupe showing a 1px card border snapped cleanly onto one sharp physical pixel row"
             >
               <defs>
                 <clipPath id="loupe-right">
@@ -760,50 +793,64 @@ export const OpticalLoupeSpread: React.FC = () => {
               <circle cx="110" cy="110" r="92" fill="#FFFFFF" />
 
               <g clipPath="url(#loupe-right)">
-                <rect x="18" y="18" width="184" height="184" fill="#FFFFFF" />
-                <rect x="34" y="64" width="152" height="14" rx="2" fill="#1A1817" />
+                <rect x="18" y="18" width="184" height={seamY - 18} fill="#FAFAF9" />
+                <rect x="18" y={seamY} width="184" height={204 - seamY} fill="#FFFFFF" />
 
-                {/* Exact integer boundary tick — zero smudge! */}
-                <line x1="18" y1="108" x2="202" y2="108" stroke="#155DFC" strokeWidth="1.4" />
-
-                {/* Clean adjacent rows directly snapped to pixel boundary */}
-                <rect x="34" y="122" width="110" height="14" rx="2" fill="#1A1817" fillOpacity="0.82" />
-                <rect x="34" y="148" width="136" height="10" rx="2" fill="#D6D3D1" />
+                {/* Exact 1-row crisp solid border pixel tiles — ZERO bleed into row below! */}
+                {Array.from({ length: cols }).map((_, c) => (
+                  <rect
+                    key={c}
+                    x={start + c * pxSize}
+                    y={seamY - pxSize}
+                    width={pxSize}
+                    height={pxSize}
+                    fill="#1A1817"
+                  />
+                ))}
 
                 {/* Physical pixel grid */}
-                {Array.from({ length: Math.ceil(190 / cellSize) }).map((_, i) => (
+                {Array.from({ length: cols + 1 }).map((_, i) => (
                   <React.Fragment key={i}>
                     <line
-                      x1={18 + i * cellSize}
+                      x1={start + i * pxSize}
                       y1="18"
-                      x2={18 + i * cellSize}
+                      x2={start + i * pxSize}
                       y2="202"
                       stroke="#155DFC"
-                      strokeOpacity="0.08"
+                      strokeOpacity="0.1"
                       strokeWidth="0.75"
                     />
                     <line
                       x1="18"
-                      y1={18 + i * cellSize}
+                      y1={start + i * pxSize}
                       x2="202"
-                      y2={18 + i * cellSize}
+                      y2={start + i * pxSize}
                       stroke="#155DFC"
-                      strokeOpacity="0.08"
+                      strokeOpacity="0.1"
                       strokeWidth="0.75"
                     />
                   </React.Fragment>
                 ))}
+
+                {/* Exact integer stitch seam right along the pixel grid boundary */}
+                <line x1="18" y1={seamY} x2="202" y2={seamY} stroke="#155DFC" strokeWidth="1.6" />
+
+                <text x="110" y="54" textAnchor="middle" fill="#635D58" fontSize="9.5" fontFamily="'SF Mono', ui-monospace, monospace">
+                  SLICE 3 · CARD EDGE
+                </text>
+                <text x="110" y="168" textAnchor="middle" fill="#155DFC" fontSize="9.5" fontFamily="'SF Mono', ui-monospace, monospace">
+                  SLICE 4 · 0.0px DRIFT
+                </text>
               </g>
 
               <circle cx="110" cy="110" r="92" stroke="#155DFC" strokeWidth="1.5" />
               <circle cx="110" cy="110" r="98" stroke="#BFDBFE" strokeWidth="0.9" strokeDasharray="3 4" />
-              <circle cx="202" cy="108" r="5" fill="#155DFC" />
+              <circle cx="202" cy={seamY} r="5" fill="#155DFC" />
             </svg>
           </div>
 
-          <p className="text-balance mt-4 text-center text-[15px] leading-[1.45] text-[#635d58]">
-            Snapping <code className="font-mono-meta text-[13px] text-[#1a1817]">srcY</code> via{' '}
-            <strong className="whitespace-nowrap font-semibold text-[#1a1817]">Math.round(px × {dpr})</strong> locks borders razor-sharp.
+          <p className="text-balance mt-3 text-center text-[15px] leading-[1.45] text-[#635d58]">
+            Snapping via <strong className="whitespace-nowrap font-semibold text-[#1a1817]">Math.round(px × {dpr})</strong> keeps the border crisp on one exact row.
           </p>
         </div>
       </div>
@@ -812,15 +859,14 @@ export const OpticalLoupeSpread: React.FC = () => {
 };
 
 // =============================================================================
-// SPREAD 4 · ORIGINAL SCREENY "42ms SHUTTER ECLIPSE" DUAL-TRACK TIMELINE
-// Watchmaker-precision dual waveform: Shadow HUD dips below the visibility line
-// for 2× rAF frames while the Signal-Red shutter pulse fires cleanly inside.
+// SPREAD 4 · ORIGINAL SCREENY "42ms SHUTTER ECLIPSE" DUAL-TRACK OSCILLOSCOPE
+// Synchronized dual scanline tracking BOTH Shutter & HUD Pill curves simultaneously!
 // =============================================================================
 const ECLIPSE_BEATS = [
-  { x: 102, ms: '0ms', note: 'HUD dips out' },
-  { x: 248, ms: '16ms', note: 'rAF flush 1' },
-  { x: 394, ms: '34ms', note: 'Shutter fires' },
-  { x: 540, ms: '42ms', note: 'HUD springs back' },
+  { x: 102, ms: '0ms', shutterY: 60, hudY: 122, status: '0ms · Hide command sent to Shadow DOM HUD' },
+  { x: 248, ms: '16ms', shutterY: 60, hudY: 160, status: '16ms · HUD hidden (opacity: 0) · flushing 2× rAF' },
+  { x: 394, ms: '34ms', shutterY: 30, hudY: 160, status: '34ms · HUD still eclipsed · captureVisibleTab() fires clean PNG' },
+  { x: 540, ms: '42ms', shutterY: 60, hudY: 122, status: '42ms · HUD springs back with new miniature frame' },
 ];
 
 export const ShutterEclipseSpread: React.FC = () => {
@@ -846,7 +892,6 @@ export const ShutterEclipseSpread: React.FC = () => {
   return (
     <figure className="relative left-1/2 my-11 w-[min(800px,calc(100vw-40px))] -translate-x-1/2 xl:w-[780px] 2xl:w-[820px]">
       <div className="rounded-[22px] bg-[#f5f5f4] px-6 pt-6 pb-7 sm:px-9">
-        {/* Quiet top bar */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             {ECLIPSE_BEATS.map((b, i) => (
@@ -881,35 +926,56 @@ export const ShutterEclipseSpread: React.FC = () => {
           </button>
         </div>
 
-        {/* Watchmaker Dual-Track Eclipse Schematic */}
+        {/* Dual-Track Synchronized Oscilloscope */}
         <div className="flex justify-center">
           <svg
-            viewBox="0 0 620 202"
+            viewBox="0 0 620 206"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             className="h-auto w-full max-w-[620px] select-none"
             role="img"
-            aria-label="Dual-track 42ms timeline showing the Shadow DOM HUD dipping below visibility while captureVisibleTab fires cleanly"
+            aria-label="Dual-track 42ms oscilloscope showing the Shadow DOM HUD dipping below visibility across two animation frames while captureVisibleTab fires cleanly"
           >
             {/* Clean eclipse safe-window vertical band */}
-            <rect x="248" y="24" width="224" height="148" rx="12" fill="#FFFFFF" fillOpacity="0.82" />
+            <rect x="200" y="18" width="276" height="156" rx="12" fill="#FFFFFF" fillOpacity="0.86" />
+            <text
+              x="248"
+              y="35"
+              textAnchor="middle"
+              fill="#928C88"
+              fontSize="9"
+              fontFamily="'SF Mono', ui-monospace, monospace"
+            >
+              rAF 1 + 2
+            </text>
+            <text
+              x="394"
+              y="14"
+              textAnchor="middle"
+              fill="#FF4F17"
+              fontSize="9"
+              fontWeight="600"
+              fontFamily="'SF Mono', ui-monospace, monospace"
+            >
+              captureVisibleTab()
+            </text>
 
             {/* 4 crisp vertical millisecond ticks */}
             {ECLIPSE_BEATS.map((b, i) => (
               <g key={b.ms}>
                 <line
                   x1={b.x}
-                  y1="26"
+                  y1="22"
                   x2={b.x}
-                  y2="168"
-                  stroke={i === beat ? '#1A1817' : '#D6D3D1'}
-                  strokeOpacity={i === beat ? '0.45' : '0.8'}
+                  y2="174"
+                  stroke="#D6D3D1"
+                  strokeOpacity="0.75"
                   strokeWidth="1"
-                  strokeDasharray={i === beat ? 'none' : '3 3'}
+                  strokeDasharray="3 3"
                 />
                 <text
                   x={b.x}
-                  y="188"
+                  y="194"
                   textAnchor="middle"
                   fill={i === beat ? '#1A1817' : '#928C88'}
                   fontSize="11"
@@ -921,35 +987,25 @@ export const ShutterEclipseSpread: React.FC = () => {
               </g>
             ))}
 
-            {/* Track labels on far left with generous margin */}
-            <text
-              x="6"
-              y="64"
-              fill="#635D58"
-              fontSize="10.5"
-              fontFamily="'SF Mono', ui-monospace, monospace"
-            >
+            {/* Track labels on far left */}
+            <text x="6" y="64" fill="#635D58" fontSize="10.5" fontFamily="'SF Mono', ui-monospace, monospace">
               SHUTTER
             </text>
-            <text
-              x="6"
-              y="126"
-              fill="#635D58"
-              fontSize="10.5"
-              fontFamily="'SF Mono', ui-monospace, monospace"
-            >
+            <text x="6" y="126" fill="#635D58" fontSize="10.5" fontFamily="'SF Mono', ui-monospace, monospace">
               HUD PILL
             </text>
+            <text x="148" y="156" fill="#928C88" fontSize="8.5" fontFamily="'SF Mono', ui-monospace, monospace">
+              hidden
+            </text>
 
-            {/* TOP TRACK: Host Compositor + Vivid Signal-Red Shutter Pulse at 34ms */}
+            {/* TOP TRACK: Shutter Pulse at 34ms */}
             <path
               d="M86 60 H362 C378 60, 382 30, 394 30 C406 30, 410 60, 426 60 H592"
               stroke="#FF4F17"
               strokeWidth="1.8"
               strokeLinecap="round"
             />
-            <circle cx="394" cy="30" r="6" fill="#FF4F17" />
-            <circle cx="394" cy="30" r="12" stroke="#FF4F17" strokeOpacity="0.25" strokeWidth="1.2" />
+            <circle cx="394" cy="30" r="11" stroke="#FF4F17" strokeOpacity="0.24" strokeWidth="1.2" />
 
             {/* BOTTOM TRACK: Shadow DOM HUD dipping below visibility baseline from 0ms -> 42ms */}
             <path
@@ -958,10 +1014,9 @@ export const ShutterEclipseSpread: React.FC = () => {
               strokeWidth="1.6"
               strokeLinecap="round"
             />
-            {/* Dashed visibility threshold line */}
-            <line x1="140" y1="122" x2="520" y2="122" stroke="#928C88" strokeOpacity="0.45" strokeWidth="1" strokeDasharray="3 3" />
+            <line x1="140" y1="122" x2="520" y2="122" stroke="#928C88" strokeOpacity="0.4" strokeWidth="1" strokeDasharray="3 3" />
 
-            {/* Miniature dark HUD pill sitting on the track before and after the eclipse */}
+            {/* Miniature dark HUD pills before and after eclipse */}
             <rect x="84" y="113" width="38" height="18" rx="9" fill="#1A1817" />
             <circle cx="94" cy="122" r="2.8" fill="#FF4F17" />
             <rect x="101" y="120" width="13" height="4" rx="2" fill="#FFFFFF" fillOpacity="0.72" />
@@ -970,11 +1025,40 @@ export const ShutterEclipseSpread: React.FC = () => {
             <circle cx="536" cy="122" r="2.8" fill="#FF4F17" />
             <rect x="543" y="120" width="21" height="4" rx="2" fill="#FFFFFF" fillOpacity="0.88" />
 
-            {/* Live Scrub Playhead Dot */}
-            <motion.g animate={{ x: active.x }} transition={SPRING_PILL}>
-              <circle cx="0" cy={beat === 2 ? 30 : 122} r="4.5" fill="#155DFC" stroke="#FFFFFF" strokeWidth="2" />
-            </motion.g>
+            {/* Synchronized vertical scanline + dual playhead dots tracking BOTH waveforms accurately */}
+            <motion.line
+              animate={{ x1: active.x, x2: active.x }}
+              transition={SPRING_PILL}
+              y1="22"
+              y2="174"
+              stroke="#155DFC"
+              strokeOpacity="0.45"
+              strokeWidth="1.4"
+            />
+            <motion.circle
+              animate={{ cx: active.x, cy: active.shutterY }}
+              transition={SPRING_PILL}
+              r="5"
+              fill="#FF4F17"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+            />
+            <motion.circle
+              animate={{ cx: active.x, cy: active.hudY }}
+              transition={SPRING_PILL}
+              r="5"
+              fill="#155DFC"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+            />
           </svg>
+        </div>
+
+        {/* Live Oscilloscope Readout */}
+        <div className="mt-2 flex justify-center">
+          <span className="tabular font-mono-meta rounded-full bg-white px-3 py-1 text-[11px] text-[#635d58] ring-1 ring-[#e7e5e4]">
+            {active.status}
+          </span>
         </div>
 
         <p className="text-balance mt-4 text-center text-[15px] leading-[1.45] text-[#635d58]">
@@ -986,7 +1070,8 @@ export const ShutterEclipseSpread: React.FC = () => {
 };
 
 // =============================================================================
-// SPREAD 5 · COHESIVE MATTE CONCENTRIC CORNER BLUEPRINT (UPGRADED TO MATCH!)
+// SPREAD 5 · COHESIVE MATTE CONCENTRIC CORNER BLUEPRINT + LIVE 45° DIAGONAL GAUGE
+// Measures exact edge thickness (P) vs 45° diagonal corner thickness (P vs P×√2)
 // =============================================================================
 export const ConcentricBlueprintSpread: React.FC = () => {
   const [concentric, setConcentric] = useState(true);
@@ -994,6 +1079,12 @@ export const ConcentricBlueprintSpread: React.FC = () => {
   const [innerR, setInnerR] = useState(14);
 
   const outerR = concentric ? innerR + padding : innerR;
+  const diagGap = concentric ? padding : padding * Math.SQRT2;
+  const bulgePx = diagGap - padding;
+
+  // Exact 45° corner coordinates on outer and inner arcs for our live diagonal gauge line
+  const outer45 = outerR * (1 - Math.SQRT1_2);
+  const inner45 = padding + innerR * (1 - Math.SQRT1_2);
 
   return (
     <figure className="relative left-1/2 my-11 w-[min(800px,calc(100vw-40px))] -translate-x-1/2 xl:w-[780px] 2xl:w-[820px]">
@@ -1002,7 +1093,7 @@ export const ConcentricBlueprintSpread: React.FC = () => {
           <div className="inline-flex items-center gap-0.5 rounded-full bg-white p-0.5 ring-1 ring-[#e7e5e4]">
             {([
               { id: true, label: 'Concentric (R + P)' },
-              { id: false, label: 'Equal Radius (Pinched)' },
+              { id: false, label: 'Equal Radius (Bulged)' },
             ] as const).map((tab) => (
               <button
                 key={String(tab.id)}
@@ -1026,13 +1117,24 @@ export const ConcentricBlueprintSpread: React.FC = () => {
             ))}
           </div>
 
-          <span className="tabular font-mono-meta text-[11px] text-[#635d58]">
-            R_out = {outerR}px
-          </span>
+          <div className="flex items-center gap-2 font-mono-meta text-[11px]">
+            <span className="tabular rounded-full bg-white px-2.5 py-0.5 text-[#635d58] ring-1 ring-[#e7e5e4]">
+              edge {padding}px
+            </span>
+            <span
+              className={`tabular rounded-full px-2.5 py-0.5 font-semibold ${
+                concentric
+                  ? 'bg-[#eff6ff] text-[#155dfc] ring-1 ring-[#155dfc]/20'
+                  : 'bg-[#fff1eb] text-[#ff4f17] ring-1 ring-[#ff4f17]/25'
+              }`}
+            >
+              45° diag {diagGap.toFixed(1)}px
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 items-center gap-7 sm:grid-cols-12">
-          {/* Magnified geometric corner specimen */}
+          {/* Magnified geometric corner specimen with live 45° diagonal caliper overlay */}
           <div className="flex justify-center sm:col-span-6">
             <div
               style={{
@@ -1054,6 +1156,33 @@ export const ConcentricBlueprintSpread: React.FC = () => {
                 <div className="mt-2 h-2 w-32 rounded-full bg-[#d6d3d1]" />
                 <div className="mt-3.5 h-12 w-full rounded-[7px] bg-white ring-1 ring-[#e7e5e4]" />
               </div>
+
+              {/* Live SVG overlay: 45° diagonal caliper + horizontal edge gauge */}
+              <svg
+                width="240"
+                height="182"
+                viewBox="0 0 240 182"
+                fill="none"
+                className="pointer-events-none absolute inset-0"
+              >
+                {/* 45° diagonal caliper between outer and inner corner arcs */}
+                <line
+                  x1={outer45}
+                  y1={outer45}
+                  x2={inner45}
+                  y2={inner45}
+                  stroke={concentric ? '#155DFC' : '#FF4F17'}
+                  strokeWidth="1.6"
+                  strokeDasharray="3 2"
+                />
+                <circle cx={outer45} cy={outer45} r="2.5" fill={concentric ? '#155DFC' : '#FF4F17'} />
+                <circle cx={inner45} cy={inner45} r="2.5" fill={concentric ? '#155DFC' : '#FF4F17'} />
+
+                {/* Left horizontal edge caliper */}
+                <line x1="2" y1="136" x2={padding - 1} y2="136" stroke="#635D58" strokeWidth="1.2" />
+                <circle cx="2" cy="136" r="2" fill="#635D58" />
+                <circle cx={padding - 1} cy="136" r="2" fill="#635D58" />
+              </svg>
 
               {/* Shared arc center dot */}
               <motion.span
@@ -1100,14 +1229,14 @@ export const ConcentricBlueprintSpread: React.FC = () => {
 
             <div className="rounded-[12px] bg-white px-3.5 py-2.5 font-mono-meta text-[11px] text-[#635d58] ring-1 ring-[#e7e5e4]">
               {concentric
-                ? `R_out = ${innerR} + ${padding} = ${outerR}px · uniform corner gap`
-                : `R_out = ${innerR}px ≠ ${innerR + padding}px · pinched diagonal corner`}
+                ? `R_out = ${innerR} + ${padding} = ${outerR}px · diagonal stays ${padding}.0px (0px drift)`
+                : `R_out = ${innerR}px · 45° diagonal swells to ${diagGap.toFixed(1)}px (+${bulgePx.toFixed(1)}px bulge)`}
             </div>
           </div>
         </div>
 
         <p className="text-balance mt-6 text-center text-[15px] leading-[1.45] text-[#635d58]">
-          Shared arc centers keep diagonal padding <strong className="font-semibold text-[#1a1817]">optically effortless</strong> at any frame size.
+          Shared arc centers keep the 45° corner gap <strong className="font-semibold text-[#1a1817]">identical to the edge padding</strong> at every scale.
         </p>
       </div>
     </figure>
