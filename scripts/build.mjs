@@ -14,9 +14,10 @@ async function main() {
   generateIcons(resolve(root, 'public/icons'));
   generateIcons(resolve(distDir, 'icons'));
 
-  // 2. Build popup.html + studio.html via default vite.config.ts
+  // 2. Build popup.html + studio.html via default vite.config.ts (exclude landing media from extension zip!)
   await build({
     configFile: resolve(root, 'vite.config.ts'),
+    publicDir: false,
   });
 
   // 3. Build background service worker (ESM)

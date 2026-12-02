@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "typecheck": "tsc --noEmit",
+    "preview:landing": "vite --open /",
     "preview:studio": "vite --open /studio.html?demo=1",
     "preview:popup": "vite --open /popup.html?demo=1"
   },

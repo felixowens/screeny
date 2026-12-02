@@ -27,15 +27,15 @@ export const PillToast: React.FC<PillToastProps> = ({ toast, onDismiss }) => {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 top-[70px] z-50 flex justify-center px-4"
     >
       <AnimatePresence mode="wait">
         {toast && (
           <motion.div
             key={toast.id}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.96 }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.96 }}
             animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.96 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }}
             transition={{ duration: 0.24, ease: EASE_FAST }}
             className="pointer-events-auto inline-flex h-10 max-w-full items-center gap-2 rounded-full border-[1.5px] border-[#e7e5e4] bg-white pl-3 pr-1.5 font-rounded text-[13px] font-semibold text-[#1a1817] shadow-[0_6px_24px_rgba(26,24,23,0.10)]"
           >

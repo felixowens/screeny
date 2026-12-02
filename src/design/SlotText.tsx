@@ -14,7 +14,7 @@ interface SlotTextProps {
 export const SlotText: React.FC<SlotTextProps> = ({ value, className = '' }) => {
   const reduced = useReducedMotion();
   return (
-    <span className={`relative inline-flex overflow-hidden align-middle ${className}`}>
+    <span className={`relative inline-flex overflow-y-hidden px-1 align-middle ${className}`}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={String(value)}

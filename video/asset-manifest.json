@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-12-02",
+  "assets": [
+    {
+      "path": "captures/popup-idle.png",
+      "provenance": "captured-ui",
+      "route": "popup.html?demo=1",
+      "cssViewport": "368x584",
+      "dpr": 3,
+      "pixels": "1104x1752",
+      "state": "Idle Capture tab with Pocket Camera and 4 mode rows"
+    },
+    {
+      "path": "captures/popup-fullpage.png",
+      "provenance": "captured-ui",
+      "route": "popup.html?demo=1",
+      "cssViewport": "368x584",
+      "dpr": 3,
+      "pixels": "1104x1752",
+      "state": "Full page row hovered showing live cobalt scroll-stitch hero"
+    },
+    {
+      "path": "captures/studio-showcase.png",
+      "provenance": "captured-ui",
+      "route": "studio.html?demo=1&tab=showcase",
+      "cssViewport": "1440x900",
+      "dpr": 2,
+      "pixels": "2880x1800",
+      "state": "Showcase editor with Cobalt Mist backdrop and URL bar frame"
+    },
+    {
+      "path": "captures/studio-mobbin-grid.png",
+      "provenance": "captured-ui",
+      "route": "studio.html?demo=1&tab=flow",
+      "cssViewport": "1440x900",
+      "dpr": 2,
+      "pixels": "2880x1800",
+      "state": "Flow Board in Mobbin Grid 2-col layout with 4 steps"
+    },
+    {
+      "path": "captures/studio-flow-strip.png",
+      "provenance": "captured-ui",
+      "route": "studio.html?demo=1&tab=flow",
+      "cssViewport": "1440x900",
+      "dpr": 2,
+      "pixels": "2880x1800",
+      "state": "Flow Board in horizontal X.com Flow Strip layout with arrows"
+    },
+    {
+      "path": "captures/studio-fanned-cover.png",
+      "provenance": "captured-ui",
+      "route": "studio.html?demo=1&tab=flow",
+      "cssViewport": "1440x900",
+      "dpr": 2,
+      "pixels": "2880x1800",
+      "state": "Flow Board in overlapping Fanned Cover layout"
+    },
+    {
+      "path": "captures/studio-library.png",
+      "provenance": "captured-ui",
+      "route": "studio.html?demo=1&tab=library",
+      "cssViewport": "1440x900",
+      "dpr": 2,
+      "pixels": "2880x1800",
+      "state": "Studio Library with Pocket Camera hero and saved flows"
+    },
+    {
+      "path": "audio/screeny-sfx.wav",
+      "provenance": "procedural-audio",
+      "sampleRate": 48000,
+      "channels": 2,
+      "durationSec": 24.0,
+      "notes": "Synthesized mechanical shutter clicks, tactile UI taps, soft whip swooshes, and restrained warm ambient bed"
+    }
+  ]
+}

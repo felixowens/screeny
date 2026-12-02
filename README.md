@@ -24,14 +24,29 @@ A high-craft Chrome extension for capturing full-page screenshots, Mobbin-ready 
 3. Click **Load unpacked** and select the `dist/` folder.
 4. Pin **Screeny** to your toolbar and press `Alt+Shift+F` (full page) or `Alt+Shift+R` (start a Flow).
 
-## Local UI Preview (without loading into Chrome)
+## Local UI Preview & Landing Page
 
 ```bash
-pnpm run preview:studio
-# or
-pnpm run preview:popup
+pnpm run preview:landing   # Screeny editorial landing page + demo film + 4 interactive artifacts
+pnpm run preview:studio    # Screeny Studio standalone preview
+pnpm run preview:popup     # Extension popup standalone preview
+pnpm run build:site        # Production landing page bundle -> dist-site/
+```
+
+## Product Motion Demo (`video/`)
+
+The 24-second product demo video embedded on the landing page is built deterministically in Remotion (`video/`) using real 2×/3× captures of Screeny's Popup and Studio plus procedural mechanical shutter SFX (`video/scripts/make-sfx.py`):
+
+```bash
+cd video
+pnpm install
+pnpm run render:web   # 1080p H.264 -> ../public/media/screeny-demo.mp4
+pnpm run render:4k    # 4K (3840x2160) master -> out/screeny-demo-4k.mp4
+pnpm run poster       # Poster still -> ../public/media/screeny-demo-poster.png
 ```
 
 ## Design Reference
 
-See [docs/agentiquette-design-dna.md](docs/agentiquette-design-dna.md) for the concrete visual and motion breakdown extracted from `agentiquette.dev`.
+- [docs/agentiquette-design-dna.md](docs/agentiquette-design-dna.md) — Forensic teardown of `agentiquette.dev`'s craft and motion principles.
+- [docs/screeny-brand-kit.md](docs/screeny-brand-kit.md) — Screeny's original Pocket Camera mark, duotone+dashed icon system, and motion storyboards.
+- [video/brief.md](video/brief.md) — Timed shot list and provenance manifest for the product demo film.

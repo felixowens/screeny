@@ -1,0 +1,25 @@
+{
+  "name": "screeny-demo-video",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:draft": "remotion render src/index.ts ScreenyDemo out/screeny-demo-draft.mp4 --codec=h264 --scale=0.5",
+    "render:web": "remotion render src/index.ts ScreenyDemo ../public/media/screeny-demo.mp4 --codec=h264 --pixel-format=yuv420p --image-format=png --crf=18",
+    "render:4k": "remotion render src/index.ts ScreenyDemo out/screeny-demo-4k.mp4 --codec=h264 --pixel-format=yuv420p --scale=2 --image-format=png --crf=16",
+    "poster": "remotion still src/index.ts ScreenyDemo ../public/media/screeny-demo-poster.png --frame=510 --image-format=png",
+    "review:sheet": "node review/sheet.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
