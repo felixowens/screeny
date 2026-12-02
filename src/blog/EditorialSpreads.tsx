@@ -58,204 +58,201 @@ export const NoiseToSignalSpread: React.FC = () => {
               </div>
             </div>
 
-            {/* Pure Text-Free Fine-Stroke Geometric Tree */}
-            <div className="my-5 flex items-center justify-center">
+            {/* True Nested Viewport Overflow Schematic (locked 100vh shell vs overflowing inner pane) */}
+            <div className="my-4 flex items-center justify-center">
               <svg
-                viewBox="0 0 340 212"
+                viewBox="0 0 340 226"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-auto w-full max-w-[330px] select-none"
+                className="h-auto w-full max-w-[332px] select-none"
                 role="img"
-                aria-label="Abstract DOM tree highlighting the single scrollable target branch in Signal Red"
+                aria-label={
+                  isSpa
+                    ? 'Nested SPA viewport schematic showing a locked 100vh outer window with an inner main pane overflowing downward past the fold'
+                    : 'Classic document schematic showing the entire outer page scrolling vertically past the viewport window'
+                }
               >
-                {/* ---- LEVEL 1 -> LEVEL 2 BRANCHES (origin x=34, y=106 -> x=122) ---- */}
-                {/* Top branch (active in SPA) */}
-                <path
-                  d="M46 106 H66 Q76 106 76 96 V58 Q76 48 86 48 H115"
-                  stroke={isSpa ? '#FF4F17' : '#3F3B38'}
-                  strokeWidth={isSpa ? '1.5' : '1.15'}
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M111 45 L116 48 L111 51"
-                  stroke={isSpa ? '#FF4F17' : '#3F3B38'}
-                  strokeWidth={isSpa ? '1.4' : '1.15'}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                {isSpa ? (
+                  <>
+                    {/* Overflowing tall <main> content column extending BELOW the locked 100vh viewport */}
+                    <rect
+                      x="114"
+                      y="38"
+                      width="174"
+                      height="172"
+                      rx="9"
+                      fill="#FFF1EB"
+                      stroke="#FF4F17"
+                      strokeWidth="1.4"
+                      strokeDasharray="4 3"
+                    />
+                    {/* Below-the-fold cards inside overflowing inner pane */}
+                    <rect x="124" y="138" width="154" height="24" rx="5" fill="#FF4F17" fillOpacity="0.16" />
+                    <rect x="124" y="168" width="154" height="24" rx="5" fill="#FF4F17" fillOpacity="0.1" />
+                    {/* Downward scroll indicator arrow below the fold */}
+                    <path d="M201 196 V205" stroke="#FF4F17" strokeWidth="1.5" strokeLinecap="round" />
+                    <path
+                      d="M197.5 202 L201 206 L204.5 202"
+                      stroke="#FF4F17"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
 
-                {/* Middle straight branch (active in Classic) */}
-                <path
-                  d="M46 106 H115"
-                  stroke={!isSpa ? '#FF4F17' : '#3F3B38'}
-                  strokeWidth={!isSpa ? '1.5' : '1.15'}
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M111 103 L116 106 L111 109"
-                  stroke={!isSpa ? '#FF4F17' : '#3F3B38'}
-                  strokeWidth={!isSpa ? '1.4' : '1.15'}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                    {/* Outer Locked 100vh Browser Shell */}
+                    <rect
+                      x="38"
+                      y="14"
+                      width="264"
+                      height="114"
+                      rx="12"
+                      fill="#FFFFFF"
+                      stroke="#3F3B38"
+                      strokeWidth="1.35"
+                    />
+                    {/* Mini window top chrome */}
+                    <circle cx="52" cy="25" r="2.2" fill="#D6D3D1" />
+                    <circle cx="60" cy="25" r="2.2" fill="#D6D3D1" />
+                    <circle cx="68" cy="25" r="2.2" fill="#D6D3D1" />
+                    <text
+                      x="291"
+                      y="28"
+                      textAnchor="end"
+                      fill="#928C88"
+                      fontSize="9"
+                      fontFamily="'SF Mono', ui-monospace, monospace"
+                    >
+                      body · 100vh (locked)
+                    </text>
+                    <line x1="38" y1="34" x2="302" y2="34" stroke="#E7E5E4" strokeWidth="1" />
 
-                {/* Bottom branch (inactive sidebar / footer) */}
-                <path
-                  d="M46 106 H66 Q76 106 76 116 V154 Q76 164 86 164 H115"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M111 161 L116 164 L111 167"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                    {/* Static Left Sidebar (fixed, not main scroller) */}
+                    <rect
+                      x="46"
+                      y="41"
+                      width="58"
+                      height="79"
+                      rx="6"
+                      fill="#FAFAF9"
+                      stroke="#D6D3D1"
+                      strokeWidth="1"
+                    />
+                    <rect x="53" y="50" width="32" height="5" rx="2.5" fill="#D6D3D1" />
+                    <rect x="53" y="61" width="40" height="4" rx="2" fill="#E7E5E4" />
+                    <rect x="53" y="70" width="36" height="4" rx="2" fill="#E7E5E4" />
+                    <rect x="53" y="79" width="28" height="4" rx="2" fill="#E7E5E4" />
 
-                {/* ---- LEVEL 2 -> LEVEL 3 BRANCHES ---- */}
-                {/* Top cluster -> leaf 1 (SPA winner!) & leaf 2 */}
-                <path
-                  d="M180 48 H200 Q210 48 210 38 V30 Q210 20 220 20 H245"
-                  stroke={isSpa ? '#FF4F17' : '#3F3B38'}
-                  strokeWidth={isSpa ? '1.5' : '1.15'}
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M241 17 L246 20 L241 23"
-                  stroke={isSpa ? '#FF4F17' : '#3F3B38'}
-                  strokeWidth={isSpa ? '1.4' : '1.15'}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                    {/* Visible Upper Half of Active Nested <main> Scroll Pane */}
+                    <rect
+                      x="114"
+                      y="41"
+                      width="174"
+                      height="87"
+                      rx="7"
+                      fill="#FFFFFF"
+                      stroke="#FF4F17"
+                      strokeWidth="1.6"
+                    />
+                    {/* Active Signal-Red inner scrollbar track + thumb */}
+                    <rect x="280" y="47" width="3.5" height="74" rx="1.75" fill="#FF4F17" fillOpacity="0.16" />
+                    <rect x="280" y="47" width="3.5" height="28" rx="1.75" fill="#FF4F17" />
 
-                <path
-                  d="M180 48 H200 Q210 48 210 53 V54 Q210 58 220 58 H245"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M241 55 L246 58 L241 61"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                    {/* Visible content rows inside <main> */}
+                    <text
+                      x="124"
+                      y="56"
+                      fill="#FF4F17"
+                      fontSize="9.5"
+                      fontWeight="600"
+                      fontFamily="'SF Mono', ui-monospace, monospace"
+                    >
+                      &lt;main&gt; scrolls 3× tall
+                    </text>
+                    <rect x="124" y="65" width="144" height="22" rx="5" fill="#FF4F17" fillOpacity="0.14" />
+                    <rect x="124" y="93" width="69" height="26" rx="5" fill="#F5F5F4" stroke="#E7E5E4" strokeWidth="0.9" />
+                    <rect x="199" y="93" width="69" height="26" rx="5" fill="#F5F5F4" stroke="#E7E5E4" strokeWidth="0.9" />
 
-                {/* Middle cluster -> leaf 3 & leaf 4 */}
-                <path
-                  d="M180 106 H200 Q210 106 210 100 V96 Q210 92 220 92 H245"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M241 89 L246 92 L241 95"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M180 106 H200 Q210 106 210 112 V118 Q210 124 220 124 H245"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M241 121 L246 124 L241 127"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                    {/* Crisp 100vh fold hairline marker on left margin */}
+                    <line x1="20" y1="128" x2="36" y2="128" stroke="#928C88" strokeWidth="1" />
+                    <text
+                      x="16"
+                      y="131"
+                      textAnchor="end"
+                      fill="#928C88"
+                      fontSize="8.5"
+                      fontFamily="'SF Mono', ui-monospace, monospace"
+                    >
+                      fold
+                    </text>
+                  </>
+                ) : (
+                  <>
+                    {/* Classic Page: Entire outer document overflows past the viewport window */}
+                    <rect
+                      x="54"
+                      y="14"
+                      width="232"
+                      height="196"
+                      rx="11"
+                      fill="#FFF1EB"
+                      stroke="#FF4F17"
+                      strokeWidth="1.4"
+                      strokeDasharray="4 3"
+                    />
+                    {/* Below-the-fold full-width document content */}
+                    <rect x="74" y="138" width="192" height="24" rx="5" fill="#FF4F17" fillOpacity="0.15" />
+                    <rect x="74" y="168" width="192" height="24" rx="5" fill="#FF4F17" fillOpacity="0.09" />
+                    <path d="M170 196 V205" stroke="#FF4F17" strokeWidth="1.5" strokeLinecap="round" />
+                    <path
+                      d="M166.5 202 L170 206 L173.5 202"
+                      stroke="#FF4F17"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
 
-                {/* Bottom cluster -> leaf 5 & leaf 6 */}
-                <path
-                  d="M180 164 H200 Q210 164 210 160 V158 Q210 156 220 156 H245"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M241 153 L246 156 L241 159"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M180 164 H200 Q210 164 210 174 V182 Q210 192 220 192 H245"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M241 189 L246 192 L241 195"
-                  stroke="#3F3B38"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                    {/* Visible Upper Viewport Window */}
+                    <rect
+                      x="54"
+                      y="14"
+                      width="232"
+                      height="114"
+                      rx="11"
+                      fill="#FFFFFF"
+                      stroke="#FF4F17"
+                      strokeWidth="1.6"
+                    />
+                    <circle cx="68" cy="25" r="2.2" fill="#D6D3D1" />
+                    <circle cx="76" cy="25" r="2.2" fill="#D6D3D1" />
+                    <circle cx="84" cy="25" r="2.2" fill="#D6D3D1" />
+                    <text
+                      x="275"
+                      y="28"
+                      textAnchor="end"
+                      fill="#FF4F17"
+                      fontSize="9"
+                      fontWeight="600"
+                      fontFamily="'SF Mono', ui-monospace, monospace"
+                    >
+                      window.scrollTo()
+                    </text>
+                    <line x1="54" y1="34" x2="286" y2="34" stroke="#E7E5E4" strokeWidth="1" />
 
-                {/* ---- ORIGIN SIGNAL DOT ---- */}
-                <circle cx="34" cy="106" r="8" fill="#FF4F17" />
+                    {/* Outer window scrollbar */}
+                    <rect x="278" y="40" width="3.5" height="80" rx="1.75" fill="#FF4F17" fillOpacity="0.16" />
+                    <rect x="278" y="40" width="3.5" height="32" rx="1.75" fill="#FF4F17" />
 
-                {/* ---- LEVEL 2 NODES ---- */}
-                <rect
-                  x="120"
-                  y="34"
-                  width="58"
-                  height="28"
-                  rx="6"
-                  fill={isSpa ? '#FF4F17' : '#FFFFFF'}
-                  stroke={isSpa ? '#FF4F17' : '#3F3B38'}
-                  strokeWidth="1.2"
-                />
-                <rect
-                  x="120"
-                  y="92"
-                  width="58"
-                  height="28"
-                  rx="6"
-                  fill={!isSpa ? '#FF4F17' : '#FFFFFF'}
-                  stroke={!isSpa ? '#FF4F17' : '#3F3B38'}
-                  strokeWidth="1.2"
-                />
-                <rect
-                  x="120"
-                  y="150"
-                  width="58"
-                  height="28"
-                  rx="6"
-                  fill="#FFFFFF"
-                  stroke="#3F3B38"
-                  strokeWidth="1.2"
-                />
-
-                {/* ---- LEVEL 3 LEAF NODES ---- */}
-                <rect
-                  x="250"
-                  y="7"
-                  width="58"
-                  height="26"
-                  rx="6"
-                  fill={isSpa ? '#FF4F17' : '#FFFFFF'}
-                  stroke={isSpa ? '#FF4F17' : '#3F3B38'}
-                  strokeWidth="1.2"
-                />
-                <rect x="250" y="45" width="58" height="26" rx="6" fill="#FFFFFF" stroke="#3F3B38" strokeWidth="1.2" />
-                <rect x="250" y="79" width="58" height="26" rx="6" fill="#FFFFFF" stroke="#3F3B38" strokeWidth="1.2" />
-                <rect x="250" y="111" width="58" height="26" rx="6" fill="#FFFFFF" stroke="#3F3B38" strokeWidth="1.2" />
-                <rect x="250" y="143" width="58" height="26" rx="6" fill="#FFFFFF" stroke="#3F3B38" strokeWidth="1.2" />
-                <rect x="250" y="179" width="58" height="26" rx="6" fill="#FFFFFF" stroke="#3F3B38" strokeWidth="1.2" />
+                    {/* Centered classic blog column */}
+                    <rect x="84" y="46" width="172" height="10" rx="4" fill="#1A1817" fillOpacity="0.82" />
+                    <rect x="84" y="63" width="132" height="6" rx="3" fill="#D6D3D1" />
+                    <rect x="84" y="77" width="172" height="38" rx="6" fill="#FF4F17" fillOpacity="0.12" />
+                  </>
+                )}
               </svg>
             </div>
 
             <p className="text-balance text-center text-[15px] leading-[1.45] text-[#635d58]">
-              Screeny traces straight to the <strong className="font-semibold text-[#1a1817]">true scroll pane</strong> instead of grabbing a locked shell.
+              Screeny locks onto the <strong className="font-semibold text-[#1a1817]">overflowing inner pane</strong> instead of scrolling a frozen shell.
             </p>
           </div>
         </div>
@@ -368,10 +365,10 @@ export const ExposureGateSpread: React.FC = () => {
   }, [playing]);
 
   const frames = [
-    { id: 0, label: '01', x: 24, keepHeader: true },
-    { id: 1, label: '02', x: 132, keepHeader: false },
-    { id: 2, label: '03', x: 240, keepHeader: false },
-    { id: 3, label: '04', x: 348, keepHeader: false },
+    { id: 0, label: '01 · Hero', short: '01', x: 24, keepHeader: true },
+    { id: 1, label: '02 · Bento', short: '02', x: 132, keepHeader: false },
+    { id: 2, label: '03 · Pricing', short: '03', x: 240, keepHeader: false },
+    { id: 3, label: '04 · Footer', short: '04', x: 348, keepHeader: false },
   ];
 
   const gateX = frames[activeFrame].x - 7;
@@ -379,9 +376,9 @@ export const ExposureGateSpread: React.FC = () => {
   return (
     <figure className="relative left-1/2 my-11 w-[min(800px,calc(100vw-40px))] -translate-x-1/2 xl:w-[780px] 2xl:w-[820px]">
       <div className="rounded-[22px] bg-[#f5f5f4] px-6 pt-6 pb-7 sm:px-9">
-        {/* Quiet top bar */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
+        {/* Quiet top bar + minimal legend */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {frames.map((f, i) => (
               <button
                 key={f.id}
@@ -396,9 +393,19 @@ export const ExposureGateSpread: React.FC = () => {
                     : 'bg-white text-[#635d58] ring-1 ring-[#e7e5e4] hover:text-[#1a1817]'
                 }`}
               >
-                {f.label}
+                {f.short}
               </button>
             ))}
+            <span className="ml-2 hidden items-center gap-3 font-mono-meta text-[10.5px] text-[#635d58] sm:inline-flex">
+              <span className="inline-flex items-center gap-1">
+                <span className="inline-block h-2 w-3.5 rounded-[2px] bg-[#ff4f17]" />
+                header kept
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="inline-block h-2 w-3.5 rounded-[2px] border border-dashed border-[#ff4f17]/60" />
+                hidden
+              </span>
+            </span>
           </div>
 
           <button
@@ -414,21 +421,21 @@ export const ExposureGateSpread: React.FC = () => {
           </button>
         </div>
 
-        {/* Pure Optical Contact-Sheet + Fused Monolith Schematic */}
+        {/* Pure Optical Contact-Sheet + 1-to-1 Fused Monolith Schematic */}
         <div className="flex justify-center">
           <svg
-            viewBox="0 0 660 226"
+            viewBox="0 0 660 232"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             className="h-auto w-full max-w-[660px] select-none"
             role="img"
-            aria-label="Contact-sheet exposure diagram showing 4 viewport frames with header active only on frame 1 fusing into a seamless stitched monolith"
+            aria-label="Contact-sheet exposure diagram showing 4 distinct page folds with header kept only on plate 01 fusing 1-to-1 into one seamless vertical page"
           >
             {/* Subtle filmstrip perforation guide rails behind frames */}
             <line x1="16" y1="42" x2="452" y2="42" stroke="#D6D3D1" strokeWidth="1" strokeDasharray="3 4" />
             <line x1="16" y1="184" x2="452" y2="184" stroke="#D6D3D1" strokeWidth="1" strokeDasharray="3 4" />
 
-            {/* 4 Interactive Viewport Plates */}
+            {/* 4 Distinct Page-Fold Plates: 01 Hero, 02 Bento, 03 Pricing, 04 Footer */}
             {frames.map((f, i) => {
               const isCurrent = i === activeFrame;
               const isDone = i <= activeFrame;
@@ -441,7 +448,6 @@ export const ExposureGateSpread: React.FC = () => {
                   }}
                   className="cursor-pointer"
                 >
-                  {/* White ceramic plate */}
                   <rect
                     x={f.x}
                     y="58"
@@ -453,79 +459,79 @@ export const ExposureGateSpread: React.FC = () => {
                     strokeWidth={isCurrent ? '1.6' : '1.15'}
                   />
 
-                  {/* Frame 1 keeps solid Signal-Red pinned header; Frames 2–4 ghost it into fine dashes */}
+                  {/* Sticky navbar bar: solid Signal-Red on 01 only, ghosted dashed on 02–04 */}
                   {f.keepHeader ? (
-                    <rect
-                      x={f.x + 10}
-                      y="69"
-                      width="68"
-                      height="14"
-                      rx="4"
-                      fill="#FF4F17"
-                    />
+                    <rect x={f.x + 10} y="68" width="68" height="12" rx="3.5" fill="#FF4F17" />
                   ) : (
                     <rect
                       x={f.x + 10}
-                      y="69"
+                      y="68"
                       width="68"
-                      height="14"
-                      rx="4"
+                      height="12"
+                      rx="3.5"
                       fill="none"
                       stroke="#FF4F17"
-                      strokeOpacity="0.32"
+                      strokeOpacity="0.4"
                       strokeWidth="1.1"
                       strokeDasharray="3 2.5"
                     />
                   )}
 
-                  {/* Clean inner content abstraction */}
-                  <rect
-                    x={f.x + 10}
-                    y="92"
-                    width={i === 3 ? 42 : 52}
-                    height="8"
-                    rx="4"
-                    fill="#1A1817"
-                    fillOpacity={isDone ? '0.82' : '0.25'}
-                  />
-                  <rect
-                    x={f.x + 10}
-                    y="108"
-                    width="68"
-                    height="20"
-                    rx="5"
-                    fill="#F5F5F4"
-                    stroke="#E7E5E4"
-                    strokeWidth="0.9"
-                  />
-                  {/* On frame 4, show cropped remainder line! */}
-                  {i === 3 ? (
+                  {/* Distinct section geometry per plate so the reader sees real page progression! */}
+                  {i === 0 && (
+                    /* Plate 01: Centered Hero Headline + CTA pill + wide hero visual */
                     <>
-                      <line
-                        x1={f.x + 6}
-                        y1="138"
-                        x2={f.x + 82}
-                        y2="138"
-                        stroke="#10B981"
-                        strokeWidth="1.3"
-                        strokeDasharray="3 2"
-                      />
-                      <rect x={f.x + 10} y="144" width="68" height="14" rx="4" fill="#ECFDF5" />
-                    </>
-                  ) : (
-                    <>
-                      <rect x={f.x + 10} y="135" width="31" height="22" rx="5" fill="#FAFAF9" stroke="#E7E5E4" strokeWidth="0.9" />
-                      <rect x={f.x + 47} y="135" width="31" height="22" rx="5" fill="#FAFAF9" stroke="#E7E5E4" strokeWidth="0.9" />
+                      <rect x={f.x + 18} y="90" width="52" height="7" rx="3.5" fill="#1A1817" />
+                      <rect x={f.x + 26} y="102" width="36" height="5" rx="2.5" fill="#C3BDBB" />
+                      <rect x={f.x + 28} y="113" width="32" height="10" rx="5" fill="#155DFC" />
+                      <rect x={f.x + 12} y="131" width="64" height="27" rx="5" fill="#EFF6FF" stroke="#BFDBFE" strokeWidth="0.9" />
                     </>
                   )}
 
-                  {/* Tiny contact-sheet frame index */}
+                  {i === 1 && (
+                    /* Plate 02: 3-column Bento Feature Grid */
+                    <>
+                      <rect x={f.x + 12} y="90" width="38" height="6" rx="3" fill="#1A1817" fillOpacity={isDone ? '0.8' : '0.3'} />
+                      <rect x={f.x + 12} y="103" width="20" height="52" rx="4" fill="#F5F5F4" stroke="#E7E5E4" strokeWidth="0.9" />
+                      <rect x={f.x + 35} y="103" width="20" height="52" rx="4" fill="#ECFDF5" stroke="#A7F3D0" strokeWidth="0.9" />
+                      <rect x={f.x + 58} y="103" width="18" height="52" rx="4" fill="#F5F3FF" stroke="#DDD6FE" strokeWidth="0.9" />
+                    </>
+                  )}
+
+                  {i === 2 && (
+                    /* Plate 03: Two-tier Pricing Cards (dark featured tier) */
+                    <>
+                      <rect x={f.x + 12} y="90" width="44" height="6" rx="3" fill="#1A1817" fillOpacity={isDone ? '0.8' : '0.3'} />
+                      <rect x={f.x + 12} y="103" width="30" height="52" rx="5" fill="#FAFAF9" stroke="#E7E5E4" strokeWidth="0.9" />
+                      <rect x={f.x + 46} y="103" width="30" height="52" rx="5" fill="#1A1817" fillOpacity={isDone ? '0.9' : '0.3'} />
+                      <rect x={f.x + 51} y="141" width="20" height="6" rx="3" fill="#FFFFFF" fillOpacity="0.85" />
+                    </>
+                  )}
+
+                  {i === 3 && (
+                    /* Plate 04: Upper overlap (faded) + green remainder crop line + compact footer */
+                    <>
+                      <rect x={f.x + 12} y="88" width="64" height="34" rx="5" fill="#F5F5F4" fillOpacity="0.7" />
+                      <line
+                        x1={f.x + 6}
+                        y1="130"
+                        x2={f.x + 82}
+                        y2="130"
+                        stroke="#10B981"
+                        strokeWidth="1.4"
+                        strokeDasharray="3 2"
+                      />
+                      <rect x={f.x + 12} y="137" width="64" height="21" rx="5" fill="#ECFDF5" stroke="#A7F3D0" strokeWidth="0.9" />
+                      <rect x={f.x + 18} y="145" width="24" height="4" rx="2" fill="#059669" fillOpacity="0.6" />
+                    </>
+                  )}
+
                   <text
                     x={f.x + 44}
-                    y="202"
+                    y="204"
                     textAnchor="middle"
                     fill={isCurrent ? '#155DFC' : '#928C88'}
-                    fontSize="11"
+                    fontSize="10.5"
                     fontWeight={isCurrent ? '600' : '400'}
                     fontFamily="'SF Mono', ui-monospace, monospace"
                   >
@@ -541,7 +547,6 @@ export const ExposureGateSpread: React.FC = () => {
               transition={SPRING_PILL}
               style={{ pointerEvents: 'none' }}
             >
-              {/* Top-left, top-right, bottom-left, bottom-right precision camera crop corners */}
               <path d="M0 64 V51 Q0 46 5 46 H18" stroke="#155DFC" strokeWidth="2.2" strokeLinecap="round" />
               <path d="M84 46 H97 Q102 46 102 51 V64" stroke="#155DFC" strokeWidth="2.2" strokeLinecap="round" />
               <path d="M0 162 V175 Q0 180 5 180 H18" stroke="#155DFC" strokeWidth="2.2" strokeLinecap="round" />
@@ -550,7 +555,7 @@ export const ExposureGateSpread: React.FC = () => {
 
             {/* Delicate curved graphite registration bridge connecting plates -> monolith */}
             <path
-              d="M454 113 C482 113, 486 113, 514 113"
+              d="M454 113 H514"
               stroke="#3F3B38"
               strokeWidth="1.25"
               strokeLinecap="round"
@@ -563,48 +568,52 @@ export const ExposureGateSpread: React.FC = () => {
               strokeLinejoin="round"
             />
 
-            {/* Right: Seamless Vertical Stitched 2x Monolith */}
+            {/* Right: 1-to-1 Seamless Vertical Stitched 2x Page */}
             <g>
               <rect
                 x="530"
-                y="18"
+                y="14"
                 width="106"
-                height="190"
+                height="198"
                 rx="13"
                 fill="#FFFFFF"
                 stroke="#3F3B38"
                 strokeWidth="1.25"
               />
-              {/* Slice 1 band (top pinned Signal-Red header intact!) */}
-              <rect x="541" y="29" width="84" height="12" rx="3.5" fill="#FF4F17" />
-              <rect x="541" y="47" width="54" height="7" rx="3.5" fill="#1A1817" fillOpacity="0.82" />
-              <rect x="541" y="59" width="84" height="13" rx="4" fill="#F5F5F4" />
 
-              {/* Slice 2 band (zero repeated header!) */}
-              <g opacity={activeFrame >= 1 ? 1 : 0.2}>
-                <line x1="530" y1="80" x2="636" y2="80" stroke="#E7E5E4" strokeWidth="1" strokeDasharray="3 3" />
-                <rect x="541" y="88" width="60" height="7" rx="3.5" fill="#1A1817" fillOpacity="0.72" />
-                <rect x="541" y="100" width="39" height="17" rx="4" fill="#F5F5F4" />
-                <rect x="586" y="100" width="39" height="17" rx="4" fill="#F5F5F4" />
+              {/* Section 01: Hero + Pinned Signal-Red Header */}
+              <rect x="541" y="24" width="84" height="10" rx="3" fill="#FF4F17" />
+              <rect x="556" y="40" width="54" height="6" rx="3" fill="#1A1817" />
+              <rect x="568" y="50" width="30" height="7" rx="3.5" fill="#155DFC" />
+              <rect x="541" y="61" width="84" height="14" rx="4" fill="#EFF6FF" />
+
+              {/* Section 02: 3-column Bento Grid (NO repeated red bar!) */}
+              <g opacity={activeFrame >= 1 ? 1 : 0.18}>
+                <line x1="530" y1="81" x2="636" y2="81" stroke="#E7E5E4" strokeWidth="1" strokeDasharray="3 3" />
+                <rect x="541" y="88" width="25" height="32" rx="4" fill="#F5F5F4" stroke="#E7E5E4" strokeWidth="0.8" />
+                <rect x="570" y="88" width="25" height="32" rx="4" fill="#ECFDF5" stroke="#A7F3D0" strokeWidth="0.8" />
+                <rect x="599" y="88" width="26" height="32" rx="4" fill="#F5F3FF" stroke="#DDD6FE" strokeWidth="0.8" />
               </g>
 
-              {/* Slice 3 band */}
-              <g opacity={activeFrame >= 2 ? 1 : 0.2}>
-                <line x1="530" y1="125" x2="636" y2="125" stroke="#E7E5E4" strokeWidth="1" strokeDasharray="3 3" />
-                <rect x="541" y="133" width="48" height="7" rx="3.5" fill="#1A1817" fillOpacity="0.72" />
-                <rect x="541" y="145" width="84" height="16" rx="4" fill="#F5F5F4" />
+              {/* Section 03: Two-tier Pricing Cards (dark featured tier!) */}
+              <g opacity={activeFrame >= 2 ? 1 : 0.18}>
+                <line x1="530" y1="127" x2="636" y2="127" stroke="#E7E5E4" strokeWidth="1" strokeDasharray="3 3" />
+                <rect x="541" y="134" width="39" height="34" rx="4.5" fill="#FAFAF9" stroke="#E7E5E4" strokeWidth="0.8" />
+                <rect x="586" y="134" width="39" height="34" rx="4.5" fill="#1A1817" />
+                <rect x="594" y="157" width="23" height="5" rx="2.5" fill="#FFFFFF" fillOpacity="0.85" />
               </g>
 
-              {/* Slice 4 cropped emerald tail */}
-              <g opacity={activeFrame >= 3 ? 1 : 0.2}>
-                <line x1="530" y1="169" x2="636" y2="169" stroke="#10B981" strokeWidth="1.2" strokeDasharray="3 2" />
-                <rect x="541" y="177" width="84" height="19" rx="4" fill="#ECFDF5" />
+              {/* Section 04: Cropped Emerald Footer Tail */}
+              <g opacity={activeFrame >= 3 ? 1 : 0.18}>
+                <line x1="530" y1="175" x2="636" y2="175" stroke="#10B981" strokeWidth="1.2" strokeDasharray="3 2" />
+                <rect x="541" y="182" width="84" height="20" rx="4" fill="#ECFDF5" stroke="#A7F3D0" strokeWidth="0.8" />
+                <rect x="549" y="190" width="28" height="4" rx="2" fill="#059669" fillOpacity="0.6" />
               </g>
 
-              {/* Active band indicator dot on outer right edge */}
+              {/* Active section indicator dot matching the exact stitched fold */}
               <motion.circle
                 cx="646"
-                animate={{ cy: [52, 102, 146, 186][activeFrame] }}
+                animate={{ cy: [49, 104, 151, 192][activeFrame] }}
                 transition={SPRING_PILL}
                 r="3.5"
                 fill="#155DFC"
@@ -614,7 +623,7 @@ export const ExposureGateSpread: React.FC = () => {
         </div>
 
         <p className="text-balance mt-4 text-center text-[15px] leading-[1.45] text-[#635d58]">
-          Keep the sticky header on <strong className="font-semibold text-[#1a1817]">plate 01</strong>, ghost it on <strong className="font-semibold text-[#1a1817]">plates 02–04</strong>, and fuse into one clean frame.
+          Each fold’s real content maps 1-to-1 into the output—keeping the sticky bar only on <strong className="font-semibold text-[#1a1817]">plate 01</strong>.
         </p>
       </div>
     </figure>
