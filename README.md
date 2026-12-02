@@ -27,7 +27,7 @@ A high-craft Chrome extension for capturing full-page screenshots, Mobbin-ready 
 ## Local UI Preview & Landing Page
 
 ```bash
-pnpm run preview:landing   # Screeny landing page, Brand showcase (/brand.html) & engineering post (/blog.html)
+pnpm run preview:landing   # Screeny landing, Brand kit (/brand.html) & posts (/blog.html, /agent-memory.html)
 pnpm run preview:studio    # Screeny Studio standalone preview
 pnpm run preview:popup     # Extension popup standalone preview
 pnpm run build:site        # Production landing + brand showcase bundle -> dist-site/

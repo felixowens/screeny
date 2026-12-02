@@ -467,6 +467,12 @@ export const BlogApp: React.FC = () => {
 
               <div className="flex shrink-0 items-center gap-2">
                 <a
+                  href="./agent-memory.html"
+                  className="press press-compact focus-ring inline-flex h-9 shrink-0 items-center rounded-full bg-white px-3.5 font-rounded text-[12.5px] font-bold text-[#1a1817] no-underline ring-1 ring-[#e7e5e4] hover:bg-[#f5f5f4]"
+                >
+                  Agent Memory Post
+                </a>
+                <a
                   href="./brand.html"
                   className="press press-compact focus-ring inline-flex h-9 shrink-0 items-center rounded-full bg-white px-3.5 font-rounded text-[12.5px] font-bold text-[#1a1817] no-underline ring-1 ring-[#e7e5e4] hover:bg-[#f5f5f4]"
                 >
