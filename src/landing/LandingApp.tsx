@@ -121,6 +121,12 @@ export const LandingApp: React.FC = () => {
             );
           })}
           <a
+            href="./blog.html"
+            className="press press-compact focus-ring relative z-10 inline-flex h-[32px] items-center rounded-[8px] px-3 text-[14.5px] font-normal tracking-[-0.02em] text-[#635d58] no-underline hover:text-[#1a1817]"
+          >
+            Blog
+          </a>
+          <a
             href="./brand.html"
             className="press press-compact focus-ring relative z-10 inline-flex h-[32px] items-center rounded-[8px] px-3 text-[14.5px] font-normal tracking-[-0.02em] text-[#635d58] no-underline hover:text-[#1a1817]"
           >
@@ -336,6 +342,12 @@ export const LandingApp: React.FC = () => {
                 className="press focus-ring inline-flex h-10 items-center gap-1 rounded-full bg-white px-4 font-rounded text-[13.5px] font-bold text-[#1a1817] no-underline ring-1 ring-[#e7e5e4] hover:bg-[#f5f5f4]"
               >
                 Open Studio
+              </a>
+              <a
+                href="./blog.html"
+                className="press focus-ring inline-flex h-10 items-center gap-1 rounded-full bg-white px-4 font-rounded text-[13.5px] font-bold text-[#1a1817] no-underline ring-1 ring-[#e7e5e4] hover:bg-[#f5f5f4]"
+              >
+                Read Essay
               </a>
               <a
                 href="./brand.html"

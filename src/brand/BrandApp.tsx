@@ -562,6 +562,12 @@ export const BrandApp: React.FC = () => {
                 Landing Page
               </a>
               <a
+                href="./blog.html"
+                className="press focus-ring inline-flex h-10 items-center gap-1 rounded-full bg-white px-4 font-rounded text-[13.5px] font-bold text-[#1a1817] no-underline ring-1 ring-[#e7e5e4] hover:bg-[#f5f5f4]"
+              >
+                Read Essay
+              </a>
+              <a
                 href="./studio.html?demo=1"
                 className="press focus-ring inline-flex h-10 items-center gap-1 rounded-full bg-white px-4 font-rounded text-[13.5px] font-bold text-[#1a1817] no-underline ring-1 ring-[#e7e5e4] hover:bg-[#f5f5f4]"
               >
