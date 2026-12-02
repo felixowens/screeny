@@ -42,11 +42,10 @@ export const MemoryHeroIllustration: React.FC = () => {
             strokeDasharray="3 4"
           />
 
-          {/* Past event log records along left side */}
+          {/* Past event log records along left side (symmetrical 15px gap from center badge) */}
           {[
-            { x: 40, seq: '0412', hit: false },
-            { x: 118, seq: '1042', hit: true },
-            { x: 196, seq: '1187', hit: false },
+            { x: 72, seq: '0412', hit: false },
+            { x: 150, seq: '1042', hit: true },
           ].map((ev) => (
             <g key={ev.seq}>
               <rect
@@ -136,13 +135,13 @@ export const MemoryHeroIllustration: React.FC = () => {
 
           {/* Pointer arc linking matched event #1042 straight to L0 cache */}
           <path
-            d="M150 42 C150 12, 436 12, 436 44"
+            d="M182 42 C182 10, 436 10, 436 44"
             stroke="#155DFC"
             strokeOpacity="0.45"
             strokeWidth="1.35"
             strokeDasharray="3 3"
           />
-          <circle cx="150" cy="42" r="3" fill="#155DFC" />
+          <circle cx="182" cy="42" r="3" fill="#155DFC" />
           <circle cx="436" cy="44" r="3" fill="#FF4F17" />
         </svg>
       </div>
@@ -187,21 +186,40 @@ export const CompressionTimingSpread: React.FC = () => (
               </div>
             </div>
 
-            {/* Narrow lossy extraction funnel */}
+            {/* Narrow lossy extraction funnel — clean pill label with zero stroke overlap */}
             <div className="flex flex-col items-center">
-              <svg width="160" height="36" viewBox="0 0 160 36" fill="none">
+              <svg width="200" height="44" viewBox="0 0 200 44" fill="none">
                 <path
-                  d="M24 2 L64 22 V32 M136 2 L96 22 V32"
+                  d="M28 2 L84 22 V40 M172 2 L116 22 V40"
+                  stroke="#FF4F17"
+                  strokeOpacity="0.55"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M96 36 L100 41 L104 36"
                   stroke="#FF4F17"
                   strokeWidth="1.35"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
+                <rect
+                  x="52"
+                  y="11"
+                  width="96"
+                  height="18"
+                  rx="9"
+                  fill="#FFF1EB"
+                  stroke="#FF4F17"
+                  strokeOpacity="0.28"
+                  strokeWidth="1"
+                />
                 <text
-                  x="80"
-                  y="16"
+                  x="100"
+                  y="23"
                   textAnchor="middle"
-                  fill="#FF4F17"
+                  fill="#D93D00"
                   fontSize="9.5"
                   fontWeight="600"
                   fontFamily="'SF Mono', ui-monospace, monospace"
@@ -260,8 +278,8 @@ export const CompressionTimingSpread: React.FC = () => (
             </div>
 
             {/* Query arrow */}
-            <div className="flex items-center justify-center gap-2 py-0.5 font-mono-meta text-[10px] text-[#155dfc]">
-              <span>FTS5(“early” OR “latte”)</span>
+            <div className="flex items-center justify-center gap-1.5 py-0.5 font-mono-meta text-[10px] text-[#155dfc]">
+              <span>↑ FTS5(“early” OR “latte”)</span>
               <span>→</span>
               <span className="rounded-full bg-[#155dfc] px-2 py-0.5 font-semibold text-white">
                 Blue Bottle
@@ -304,8 +322,8 @@ const DREAMING_ROWS = [
   { model: 'GPT-6.1 Terra', stateless: 0.282, raw: 0.727, wiki: 0.723, delta: -0.004 },
   { model: 'GPT-6.1 Sol', stateless: 0.368, raw: 0.676, wiki: 0.715, delta: 0.039 },
   { model: 'GPT-6 Luna', stateless: 0.197, raw: 0.442, wiki: 0.560, delta: 0.118 },
-  { model: 'Haiku 5.5', stateless: 0.216, raw: 0.293, wiki: 0.427, delta: 0.134 },
   { model: 'Sonnet 5.5', stateless: 0.350, raw: 0.407, wiki: 0.634, delta: 0.227 },
+  { model: 'Haiku 5.5', stateless: 0.216, raw: 0.293, wiki: 0.427, delta: 0.134 },
 ];
 
 export const MemoryBenchmarksSpread: React.FC = () => {
@@ -453,7 +471,7 @@ export const MemoryBenchmarksSpread: React.FC = () => {
         <p className="text-balance mt-5 text-center text-[14.5px] leading-[1.45] text-[#635d58]">
           {view === 'cost' ? (
             <>
-              Querying raw logs beat specialized vector/graph stacks at <strong className="font-semibold text-[#1a1817]">20× to 73× lower cost</strong>—and scaled to 93.8% on GPT-6.1 Sol.
+              Querying raw logs beat specialized vector/graph stacks at <strong className="font-semibold text-[#1a1817]">2.5× to 73× lower cost</strong>—and scaled to 93.8% on GPT-6.1 Sol.
             </>
           ) : (
             <>
@@ -481,21 +499,21 @@ const QUERY_PRESETS: Array<{
 }> = [
   {
     id: 'timezone',
-    prompt: '“Book 30m with Morty at 10am”',
+    prompt: '“Book 30m with Morty”',
     tierHit: 'L0',
     hops: '0 hops',
     trace: 'Hits L0 hot cache (Europe/Lisbon · refs #1042, #1187) without touching disk.',
   },
   {
     id: 'migration',
-    prompt: '“Mean deviation of electronics price?”',
+    prompt: '“Electronics price deviation?”',
     tierHit: 'L1',
     hops: '1 hop → L2',
     trace: 'L1 FTS5 index spots items_g2 migration at #67 → reads L2 rows to find prc_v2.',
   },
   {
     id: 'exact',
-    prompt: '“Quote exact error from last Tuesday’s deploy”',
+    prompt: '“Exact error from Tue deploy”',
     tierHit: 'L2',
     hops: 'SQL scan',
     trace: 'Reads verbatim tool stderr straight from L2 SQLite log—zero summary distortion.',

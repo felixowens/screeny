@@ -31,7 +31,7 @@ Most agent memory stacks (Mem0, Supermemory, custom graph extractors) run an LLM
 
 ## What the numbers showed
 Hatchery tested the opposite: zero encoding, zero offline consolidation, just an append-only SQLite event log with FTS5 and read-only SQL tools.
-- On DolphinBench (GPT-5.6 Luna), raw logs scored 85.7% for $4.73, beating Mem0 (70.7% / $96.21) and Supermemory (59.2% / $345.64), and beating bare 500K in-context prompting at roughly a tenth of the cost.
+- On DolphinBench (GPT-5.6 Luna), raw logs scored 85.7% for $4.73, ahead of Mem0 (70.7% / $96.21) and Supermemory (59.2% / $345.64). On GPT-6.1 Sol, raw logs hit 93.8% for $36.38, beating bare 500K in-context prompting (91.7% / $309.15).
 - Moving from GPT-6 Luna to GPT-6.1 Sol added +6.4 points on BEAM-100K, +9.9 on BEAM-1M, and +13.8 on BEAM-10M because stronger models write better SQL queries.
 - Adding a "dreaming" reflection wiki between tasks helped smaller models on CL-Bench (+0.227 on Sonnet 5.5, +0.134 on Haiku 5.5), then disappeared on frontier models (-0.004 on GPT-6.1 Terra, -0.011 on Opus 5.5).
 
@@ -229,7 +229,7 @@ export const AgentMemoryApp: React.FC = () => {
           </h2>
           <p className="mt-4 text-[16px] leading-[1.8] text-[#635d58]">
             Across five benchmarks—DolphinBench, LongMemEval V1 and V2, BEAM up to 10M tokens, and Continual Learning Bench—letting the model search its own raw logs beat or matched specialized memory systems for a fraction of the bill. On DolphinBench (GPT-5.6 Luna), raw logs passed{' '}
-            <strong className="font-medium text-[#1a1817]">85.7% of tasks for $4.73</strong>, ahead of Mem0 (70.7% for $96.21) and Supermemory (59.2% for $345.64). It also beat stuffing all 500K tokens directly into context at roughly a tenth of the cost.
+            <strong className="font-medium text-[#1a1817]">85.7% of tasks for $4.73</strong>, ahead of Mem0 (70.7% for $96.21) and Supermemory (59.2% for $345.64). Stepping up to GPT-6.1 Sol pushed raw logs to 93.8% for $36.38—beating bare 500K in-context prompting (91.7%) at roughly a ninth of the bill ($309.15).
           </p>
           <p className="mt-4 text-[16px] leading-[1.8] text-[#635d58]">
             The scaling curve is the real point. Upgrading from GPT-6 Luna to GPT-6.1 Sol added +6.4 points at 100K tokens, +9.9 at 1M, and +13.8 at 10M tokens. Stronger models simply write better queries, so a raw-log setup gets better on every frontier release without rewriting an extraction schema.
