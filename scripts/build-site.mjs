@@ -24,6 +24,7 @@ async function main() {
       rollupOptions: {
         input: {
           index: resolve(root, 'index.html'),
+          brand: resolve(root, 'brand.html'),
           studio: resolve(root, 'studio.html'),
           popup: resolve(root, 'popup.html'),
         },
