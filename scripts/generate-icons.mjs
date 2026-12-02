@@ -4,7 +4,9 @@ import { resolve } from 'node:path';
 
 /**
  * Pure Node 4x-supersampled PNG icon generator for Screeny.
- * Draws a warm vermilion squircle with a crisp viewfinder frame and playful shutter-lens buddy.
+ * Original brand mark: precision warm-graphite Pocket Viewfinder Camera
+ * with a coated cobalt-sapphire optical lens, specular glass glints,
+ * and an iconic signal-red mechanical shutter button.
  */
 
 function crc32(buf) {
@@ -32,8 +34,8 @@ function encodePng(width, height, rgba) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   ihdr[10] = 0;
   ihdr[11] = 0;
   ihdr[12] = 0;
@@ -73,53 +75,75 @@ function blend(dst, src) {
 }
 
 function sampleIcon(u, v) {
-  // u, v in [-1, 1]
   let col = [0, 0, 0, 0];
 
-  // Outer warm squircle (#FF5A1F -> #EA430B subtle top-to-bottom warmth)
+  // Outer precision anodized graphite squircle (#262321 -> #161413)
   const dOuter = sdRoundedBox(u, v, 0.88, 0.88, 0.44);
   if (dOuter < 0) {
     const t = (v + 0.88) / 1.76;
-    const r = 255 - t * 14;
-    const g = 100 - t * 28;
-    const b = 32 - t * 18;
-    col = [r, g, b, 1];
-
-    // Subtle top highlight sheen inside squircle
-    const highlight = Math.max(0, 1 - (v + 0.88) * 2.2) * 0.14;
-    col = blend(col, [255, 255, 255, highlight]);
+    col = [42 - t * 18, 39 - t * 17, 37 - t * 16, 1];
+    // Crisp soft top bevel highlight
+    const sheen = Math.max(0, 1 - (v + 0.88) * 2.4) * 0.14;
+    col = blend(col, [255, 255, 255, sheen]);
   }
 
-  // Crisp white rounded viewfinder pill body in center
-  const dFrame = sdRoundedBox(u, v + 0.02, 0.56, 0.42, 0.19);
-  if (dFrame < 0) {
-    col = blend(col, [255, 255, 255, 0.98]);
+  // Seamless unified warm ceramic camera chassis
+  const dChassis = sdRoundedBox(u, v, 0.66, 0.60, 0.24);
+  if (dChassis < 0 && dOuter < 0) {
+    col = blend(col, [255, 255, 255, 0.99]);
+    // Subtle warm anodized top deck band clipped cleanly inside the unified silhouette
+    if (v < -0.18) {
+      col = blend(col, [238, 236, 233, 0.85]);
+    }
+    if (Math.abs(v + 0.18) < 0.014) {
+      col = blend(col, [26, 24, 23, 0.09]);
+    }
   }
 
-  // Inner dark warm ink visor (#1A1817)
-  const dVisor = sdRoundedBox(u, v + 0.02, 0.41, 0.27, 0.13);
-  if (dVisor < 0) {
+  // Iconic signal-red shutter dot on top-right corner (#FF4F17)
+  const dShutter = Math.hypot(u - 0.43, v + 0.43);
+  if (dShutter < 0.13) {
+    col = blend(col, [255, 79, 23, 1]);
+    if (Math.hypot(u - 0.40, v + 0.46) < 0.045) {
+      col = blend(col, [255, 220, 200, 0.55]);
+    }
+  }
+
+  // Little graphite rangefinder window on top-left
+  const dFinder = sdRoundedBox(u + 0.36, v + 0.43, 0.14, 0.08, 0.04);
+  if (dFinder < 0) {
+    col = blend(col, [26, 24, 23, 0.92]);
+  }
+
+  // Center precision lens outer anodized ring (#1A1817)
+  const dLens = Math.hypot(u, v - 0.09);
+  if (dLens < 0.42) {
     col = blend(col, [26, 24, 23, 1]);
   }
-
-  // Playful pair of expressive white eyes inside the visor (Screeny mascot!)
-  const leftEye = sdRoundedBox(u + 0.155, v + 0.015, 0.085, 0.115, 0.075);
-  const rightEye = sdRoundedBox(u - 0.155, v + 0.015, 0.085, 0.115, 0.075);
-  if (leftEye < 0 || rightEye < 0) {
-    col = blend(col, [255, 255, 255, 1]);
+  // Machined metallic inner bevel ring
+  if (dLens < 0.35 && dLens > 0.305) {
+    col = blend(col, [166, 160, 155, 0.48]);
   }
-
-  // Tiny glint dot in eyes
-  const glintL = Math.hypot(u + 0.185, v + 0.06);
-  const glintR = Math.hypot(u - 0.125, v + 0.06);
-  if (glintL < 0.032 || glintR < 0.032) {
-    col = blend(col, [255, 180, 130, 0.6]);
+  // Coated optical cobalt-sapphire glass (#155DFC -> #0B3394)
+  if (dLens < 0.305) {
+    const gt = (u * 0.6 + (v - 0.09) * 0.8 + 0.3) / 0.6;
+    const r = Math.max(8, Math.min(255, 36 - gt * 24));
+    const g = Math.max(20, Math.min(255, 136 - gt * 86));
+    const b = Math.max(80, Math.min(255, 248 - gt * 85));
+    col = blend(col, [r, g, b, 1]);
   }
-
-  // Little camera shutter bump on top right
-  const dShutter = sdRoundedBox(u - 0.30, v + 0.49, 0.12, 0.055, 0.045);
-  if (dShutter < 0 && dOuter < 0) {
-    col = blend(col, [255, 255, 255, 0.96]);
+  // Deep optical iris core
+  if (dLens < 0.155) {
+    col = blend(col, [16, 18, 34, 0.94]);
+  }
+  // Crisp dual specular glass catchlights
+  const g1 = Math.hypot(u + 0.10, v - 0.09 + 0.10);
+  if (g1 < 0.078) {
+    col = blend(col, [236, 248, 255, 0.96]);
+  }
+  const g2 = Math.hypot(u - 0.095, v - 0.09 - 0.09);
+  if (g2 < 0.036) {
+    col = blend(col, [191, 219, 254, 0.72]);
   }
 
   return col;
@@ -128,7 +152,7 @@ function sampleIcon(u, v) {
 export function generateIcons(outDir) {
   mkdirSync(outDir, { recursive: true });
   const sizes = [16, 32, 48, 128];
-  const ss = 4; // 4x4 supersampling
+  const ss = 4;
 
   for (const size of sizes) {
     const rgba = Buffer.alloc(size * size * 4);

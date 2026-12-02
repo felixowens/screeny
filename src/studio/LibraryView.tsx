@@ -1,9 +1,6 @@
 import React, { useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import { ChevronRight, ImagePlus, Trash2 } from 'lucide-react';
-import { ScreenyMascot } from '../design/Mascot';
-import { ElementPin, FlowPin, FullPagePin, StudioPin, ViewportPin } from '../design/ModeIcons';
-import { SPRING_FAN } from '../design/motion';
+import { HeroViewfinderStage } from '../design/HeroViewfinderStage';
 import type { CaptureItem, FlowSession } from '../shared/types';
 
 interface LibraryViewProps {
@@ -15,14 +12,6 @@ interface LibraryViewProps {
   onDeleteFlow: (id: string) => void;
   onImportImage: (file: File) => void;
 }
-
-const ARC_ITEMS = [
-  { key: 's', angle: -24, x: -130, y: 12, scale: 0.85, opacity: 0.68, Icon: StudioPin },
-  { key: 'e', angle: -12, x: -66, y: -4, scale: 0.94, opacity: 0.94, Icon: ElementPin },
-  { key: 'f', angle: 0, x: 0, y: -14, scale: 0.98, opacity: 0.98, Icon: FullPagePin },
-  { key: 'v', angle: 12, x: 66, y: -4, scale: 0.94, opacity: 0.94, Icon: ViewportPin },
-  { key: 'fl', angle: 24, x: 130, y: 12, scale: 0.85, opacity: 0.68, Icon: FlowPin },
-];
 
 function formatRelative(ts: number): string {
   const diffMin = Math.max(0, Math.round((Date.now() - ts) / 60000));
@@ -43,50 +32,27 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   onDeleteFlow,
   onImportImage,
 }) => {
-  const reduced = useReducedMotion();
   const fileRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="mx-auto max-w-[620px] px-6 pt-12 pb-28">
-      {/* Editorial Hero inspired directly by agentiquette.dev's home arc + mascot */}
-      <section className="flex flex-col items-center pb-10 text-center">
-        <div className="relative flex h-[108px] w-full items-center justify-center">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center"
-            style={{
-              maskImage: 'linear-gradient(90deg, transparent 6%, black 24%, black 76%, transparent 94%)',
-              WebkitMaskImage:
-                'linear-gradient(90deg, transparent 6%, black 24%, black 76%, transparent 94%)',
-            }}
-          >
-            {ARC_ITEMS.map(({ key, angle, x, y, scale, opacity, Icon }, i) => (
-              <motion.div
-                key={key}
-                initial={reduced ? { opacity } : { x: 0, y: 16, rotate: 0, scale: 0.72, opacity: 0 }}
-                animate={{ x, y: y - 14, rotate: angle, scale, opacity }}
-                transition={{ ...SPRING_FAN, delay: reduced ? 0 : 0.04 + Math.abs(i - 2) * 0.045 }}
-                className="absolute"
-              >
-                <div className="rounded-[15px] bg-white p-[3px] shadow-[0_6px_16px_rgba(26,24,23,0.10)]">
-                  <Icon size={44} />
-                </div>
-              </motion.div>
-            ))}
-          </div>
+    <div className="mx-auto max-w-[600px] px-6 pt-10 pb-28">
+      {/* Original Sculptural Pocket Camera + Fanned Proof Sheet Hero */}
+      <section className="group/hero flex flex-col items-center pb-10 text-center">
+        <HeroViewfinderStage mode="idle" introSnap />
 
-          <div className="relative z-10 mt-10">
-            <ScreenyMascot size={60} />
-          </div>
+        <div className="mt-1 h-[18px] overflow-hidden">
+          <p className="whisper-reveal font-mono-meta text-center text-[12px] text-[#928c88]">
+            Click the shutter · precision 2× frames stored locally
+          </p>
         </div>
 
-        <h1 className="text-balance mt-3 text-[24px] font-medium leading-[1.2] tracking-[-0.03em] text-[#1a1817]">
+        <h1 className="text-balance mt-1.5 text-[24px] font-medium leading-[1.2] tracking-[-0.03em] text-[#1a1817]">
           Screeny Library
         </h1>
         <p className="text-pretty mt-2 max-w-[420px] text-[15px] leading-[1.55] text-[#635d58]">
-          Your captured pages and multi-step flows, stored locally at full 2× Retina fidelity. Paste any image with{' '}
+          Your captured pages and multi-step flows at full 2× Retina fidelity. Paste any image with{' '}
           <kbd className="font-mono-meta rounded bg-[#f5f5f4] px-1.5 py-0.5 text-[12px] text-[#1a1817]">⌘V</kbd> or
-          import below.
+          import from disk.
         </p>
 
         <input
@@ -110,7 +76,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         </button>
       </section>
 
-      {/* Flows Section */}
+      {/* Product Flows Section */}
       <section className="mb-10">
         <div className="flex items-center justify-between pb-2.5 hairline-b">
           <h2 className="text-[14px] font-medium text-[#635d58]">Product Flows</h2>
@@ -122,63 +88,63 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             No flows yet — click the Screeny icon and choose Record Flow.
           </div>
         ) : (
-          <div className="divide-y divide-[#e7e5e4]">
-            {flows.map((flow) => (
-              <div
-                key={flow.id}
-                onClick={() => onSelectFlow(flow)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectFlow(flow);
-                  }
-                }}
-                className="press press-wide row-hover focus-ring group flex cursor-pointer items-center gap-4 rounded-[12px] px-3 py-4"
-              >
-                {/* Mini fanned stack */}
-                <div className="relative flex h-12 w-16 shrink-0 items-center justify-center">
-                  {flow.steps.slice(0, 3).map((step, idx) => (
-                    <img
-                      key={step.id}
-                      src={step.thumbDataUrl || step.dataUrl}
-                      alt=""
-                      className="img-outline absolute h-10 w-14 rounded-[7px] border-2 border-white object-cover object-top shadow-sm"
-                      style={{
-                        transform:
-                          idx === 0
-                            ? 'rotate(-7deg) translateX(-4px)'
-                            : idx === 1
-                              ? 'rotate(0deg)'
-                              : 'rotate(7deg) translateX(4px)',
-                        zIndex: idx + 1,
-                      }}
-                    />
-                  ))}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[16px] font-medium tracking-[-0.015em] text-[#1a1817]">
-                    {flow.title}
-                  </div>
-                  <div className="tabular mt-0.5 text-[13.5px] text-[#635d58]">
-                    {flow.steps.length} {flow.steps.length === 1 ? 'screen' : 'screens'} · {formatRelative(flow.updatedAt)}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteFlow(flow.id);
+          <div>
+            {flows.map((flow, idx) => (
+              <div key={flow.id} className={idx > 0 ? 'border-t border-[#e7e5e4] py-0.5' : 'py-0.5'}>
+                <div
+                  onClick={() => onSelectFlow(flow)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectFlow(flow);
+                    }
                   }}
-                  title="Delete flow"
-                  className="press press-compact focus-ring inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-[#c3bdbb] opacity-0 transition-opacity hover:bg-[#e7e5e4] hover:text-[#ff5e63] group-hover:opacity-100"
+                  className="press press-wide row-hover focus-ring group flex cursor-pointer items-center gap-4 rounded-[12px] px-3 py-4"
                 >
-                  <Trash2 className="size-4" />
-                </button>
-                <ChevronRight className="row-chevron size-4 shrink-0 text-[#c3bdbb]" />
+                  <div className="relative flex h-12 w-16 shrink-0 items-center justify-center">
+                    {flow.steps.slice(0, 3).map((step, sIdx) => (
+                      <img
+                        key={step.id}
+                        src={step.thumbDataUrl || step.dataUrl}
+                        alt=""
+                        className="img-outline absolute h-10 w-14 rounded-[7px] border-2 border-white object-cover object-top shadow-sm"
+                        style={{
+                          transform:
+                            sIdx === 0
+                              ? 'rotate(-7deg) translateX(-4px)'
+                              : sIdx === 1
+                                ? 'rotate(0deg)'
+                                : 'rotate(7deg) translateX(4px)',
+                          zIndex: sIdx + 1,
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[16px] font-medium tracking-[-0.015em] text-[#1a1817]">
+                      {flow.title}
+                    </div>
+                    <div className="tabular mt-0.5 text-[13.5px] text-[#635d58]">
+                      {flow.steps.length} {flow.steps.length === 1 ? 'screen' : 'screens'} · {formatRelative(flow.updatedAt)}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteFlow(flow.id);
+                    }}
+                    title="Delete flow"
+                    className="press press-compact focus-ring inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-[#c3bdbb] opacity-0 transition-opacity hover:bg-[#e7e5e4] hover:text-[#ff4f17] group-hover:opacity-100"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                  <ChevronRight className="row-chevron size-4 shrink-0 text-[#c3bdbb]" />
+                </div>
               </div>
             ))}
           </div>
@@ -197,46 +163,47 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             No captures yet — snap any full page, viewport, or component.
           </div>
         ) : (
-          <div className="divide-y divide-[#e7e5e4]">
-            {captures.map((cap) => (
-              <div
-                key={cap.id}
-                onClick={() => onSelectCapture(cap)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectCapture(cap);
-                  }
-                }}
-                className="press press-wide row-hover focus-ring group flex cursor-pointer items-center gap-4 rounded-[12px] px-3 py-4"
-              >
-                <img
-                  src={cap.thumbDataUrl || cap.dataUrl}
-                  alt={cap.title}
-                  className="img-outline h-11 w-16 shrink-0 rounded-[8px] object-cover object-top"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[16px] font-medium tracking-[-0.015em] text-[#1a1817]">
-                    {cap.title}
-                  </div>
-                  <div className="tabular font-mono-meta mt-0.5 text-[12px] text-[#928c88]">
-                    {cap.width}×{cap.height} · {cap.kind} · {formatRelative(cap.createdAt)}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteCapture(cap.id);
+          <div>
+            {captures.map((cap, idx) => (
+              <div key={cap.id} className={idx > 0 ? 'border-t border-[#e7e5e4] py-0.5' : 'py-0.5'}>
+                <div
+                  onClick={() => onSelectCapture(cap)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectCapture(cap);
+                    }
                   }}
-                  title="Delete capture"
-                  className="press press-compact focus-ring inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-[#c3bdbb] opacity-0 transition-opacity hover:bg-[#e7e5e4] hover:text-[#ff5e63] group-hover:opacity-100"
+                  className="press press-wide row-hover focus-ring group flex cursor-pointer items-center gap-4 rounded-[12px] px-3 py-4"
                 >
-                  <Trash2 className="size-4" />
-                </button>
-                <ChevronRight className="row-chevron size-4 shrink-0 text-[#c3bdbb]" />
+                  <img
+                    src={cap.thumbDataUrl || cap.dataUrl}
+                    alt={cap.title}
+                    className="img-outline h-11 w-16 shrink-0 rounded-[8px] object-cover object-top"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[16px] font-medium tracking-[-0.015em] text-[#1a1817]">
+                      {cap.title}
+                    </div>
+                    <div className="tabular font-mono-meta mt-0.5 text-[12px] text-[#928c88]">
+                      {cap.width}×{cap.height} · {cap.kind} · {formatRelative(cap.createdAt)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteCapture(cap.id);
+                    }}
+                    title="Delete capture"
+                    className="press press-compact focus-ring inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-[#c3bdbb] opacity-0 transition-opacity hover:bg-[#e7e5e4] hover:text-[#ff4f17] group-hover:opacity-100"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                  <ChevronRight className="row-chevron size-4 shrink-0 text-[#c3bdbb]" />
+                </div>
               </div>
             ))}
           </div>

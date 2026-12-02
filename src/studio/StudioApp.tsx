@@ -41,7 +41,7 @@ import { LibraryView } from './LibraryView';
 type StudioTab = 'showcase' | 'flow' | 'library';
 
 const DEFAULT_SHOWCASE: ShowcaseSettings = {
-  backdrop: 'agent-citrus',
+  backdrop: 'cobalt-mist',
   frameStyle: 'browser-url',
   aspect: 'auto',
   padding: 56,
@@ -334,7 +334,7 @@ export const StudioApp: React.FC = () => {
           onClick={() => setTab('library')}
           className="press focus-ring flex cursor-pointer items-center gap-2.5 rounded-[10px] py-1 pr-2"
         >
-          <ScreenyMascot size={32} mood={mascotMood} interactive={false} />
+          <ScreenyMascot variant="badge" size={30} mood={mascotMood} interactive={false} />
           <span className="text-[16px] font-medium tracking-[-0.03em] text-[#1a1817]">Screeny</span>
         </button>
 

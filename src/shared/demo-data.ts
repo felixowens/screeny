@@ -155,18 +155,23 @@ function renderDemoScreenSvg(opts: {
           : `
       <g transform="translate(220, 330)">
         <rect width="1000" height="410" rx="28" fill="#FAFAF9" stroke="#E7E5E4" stroke-width="1.5"/>
-        <!-- Decorative fanned cards inside demo hero -->
-        <g transform="translate(500, 175)">
-          <rect x="-245" y="-60" width="112" height="112" rx="24" transform="rotate(-14 -189 -4)" fill="#7C3AED"/>
-          <rect x="-150" y="-82" width="116" height="116" rx="24" transform="rotate(-7 -92 -24)" fill="#FF5E63"/>
-          <rect x="-58" y="-92" width="120" height="120" rx="26" fill="${opts.accent}"/>
-          <rect x="42" y="-82" width="116" height="116" rx="24" transform="rotate(7 100 -24)" fill="#155DFC"/>
-          <rect x="135" y="-60" width="112" height="112" rx="24" transform="rotate(14 191 -4)" fill="#00C46A"/>
-          <circle cx="0" cy="-32" r="24" fill="#FFFFFF"/>
+        <!-- Clean editorial proof-sheet preview inside demo hero -->
+        <g transform="translate(110, 56)">
+          <rect x="0" y="22" width="220" height="170" rx="18" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="1.5"/>
+          <rect x="18" y="42" width="100" height="10" rx="5" fill="#7C3AED" fill-opacity="0.7"/>
+          <rect x="18" y="64" width="184" height="96" rx="10" fill="#F5F3FF"/>
+
+          <rect x="260" y="0" width="260" height="205" rx="20" fill="#FFFFFF" stroke="${opts.accent}" stroke-width="2"/>
+          <rect x="282" y="24" width="110" height="12" rx="6" fill="${opts.accent}"/>
+          <rect x="282" y="48" width="216" height="132" rx="12" fill="${opts.accentSoft}"/>
+
+          <rect x="560" y="22" width="220" height="170" rx="18" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="1.5"/>
+          <rect x="578" y="42" width="100" height="10" rx="5" fill="#10B981" fill-opacity="0.7"/>
+          <rect x="578" y="64" width="184" height="96" rx="10" fill="#ECFDF5"/>
         </g>
-        <rect x="280" y="300" width="440" height="58" rx="29" fill="#1A1817"/>
-        <circle cx="316" cy="329" r="9" fill="#00C46A"/>
-        <text x="342" y="335" font-family="-apple-system, SF Pro Display, sans-serif" font-size="17" font-weight="500" fill="#FFFFFF">Capturing crisp 2× slices · 4 of 4 done</text>
+        <rect x="280" y="304" width="440" height="58" rx="29" fill="#1A1817"/>
+        <circle cx="316" cy="333" r="9" fill="#10B981"/>
+        <text x="342" y="339" font-family="-apple-system, SF Pro Display, sans-serif" font-size="17" font-weight="500" fill="#FFFFFF">Capturing crisp 2× slices · 4 of 4 done</text>
       </g>`;
 
   return svgToDataUrl(`
@@ -197,8 +202,8 @@ export function createDemoCapture(): CaptureItem {
   const dataUrl = renderDemoScreenSvg({
     title: 'Design-grade screenshots, zero friction',
     badge: 'FULL PAGE · 2× RETINA',
-    accent: '#FF5A1F',
-    accentSoft: '#FFF1EB',
+    accent: '#155DFC',
+    accentSoft: '#EFF6FF',
     subtitle: 'Automatic sticky-header stripping, nested scroll support, and Mobbin flow exports.',
     variant: 'fullpage',
   });

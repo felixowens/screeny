@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight,
   ChevronRight,
@@ -11,18 +11,11 @@ import {
   Tablet,
   Zap,
 } from 'lucide-react';
-import { ScreenyMascot } from '../design/Mascot';
-import {
-  ElementPin,
-  FlowPin,
-  FullPagePin,
-  PrepZapPin,
-  StudioPin,
-  ViewportPin,
-} from '../design/ModeIcons';
+import { HeroViewfinderStage, type HeroPreviewMode } from '../design/HeroViewfinderStage';
+import { ElementPin, FlowPin, FullPagePin, StudioPin, ViewportPin } from '../design/ModeIcons';
 import { ProgressiveBlur } from '../design/ProgressiveBlur';
 import { SlotText } from '../design/SlotText';
-import { SPRING_FAN, SPRING_PILL, TRANSITION_UI } from '../design/motion';
+import { SPRING_PILL, TRANSITION_UI } from '../design/motion';
 import { isExtensionContext, sendRuntimeMessage, type PopupRuntimeState } from '../shared/messaging';
 import { DEFAULT_FLOW_STATE, listCaptures, listFlows } from '../shared/storage';
 import { createDemoCapture, createDemoFlow } from '../shared/demo-data';
@@ -30,23 +23,14 @@ import type { ActiveFlowState, CaptureItem, FlowSession } from '../shared/types'
 
 type PopupTab = 'capture' | 'recents';
 
-const HERO_ARC = [
-  { key: 'prep', angle: -26, x: -102, y: 12, scale: 0.84, opacity: 0.68, Icon: PrepZapPin },
-  { key: 'elem', angle: -13, x: -53, y: -4, scale: 0.94, opacity: 0.94, Icon: ElementPin },
-  { key: 'full', angle: 0, x: 0, y: -12, scale: 0.98, opacity: 0.98, Icon: FullPagePin },
-  { key: 'view', angle: 13, x: 53, y: -4, scale: 0.94, opacity: 0.94, Icon: ViewportPin },
-  { key: 'flow', angle: 26, x: 102, y: 12, scale: 0.84, opacity: 0.68, Icon: FlowPin },
-];
-
 export const PopupApp: React.FC = () => {
-  const reduced = useReducedMotion();
   const [tab, setTab] = useState<PopupTab>('capture');
   const [flowState, setFlowState] = useState<ActiveFlowState>(DEFAULT_FLOW_STATE);
   const [activeHost, setActiveHost] = useState<string>('agentiquette.dev');
   const [hideSticky, setHideSticky] = useState(true);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [mascotMood, setMascotMood] = useState<'idle' | 'capturing' | 'celebrating' | 'recording'>('idle');
-  const [whisperVisible, setWhisperVisible] = useState(false);
+  const [hoveredMode, setHoveredMode] = useState<HeroPreviewMode>('idle');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [captures, setCaptures] = useState<CaptureItem[]>([]);
   const [flows, setFlows] = useState<FlowSession[]>([]);
@@ -74,7 +58,7 @@ export const PopupApp: React.FC = () => {
           }
         }
       } catch {
-        // Ignore in preview
+        // Ignore in standalone preview
       }
 
       const [savedCaptures, savedFlows] = await Promise.all([listCaptures(12), listFlows(10)]);
@@ -210,10 +194,18 @@ export const PopupApp: React.FC = () => {
 
   const recentCount = captures.length + flows.length;
 
+  const modeSubtext: Record<HeroPreviewMode, string> = {
+    idle: `Ready on ${activeHost}`,
+    'full-page': 'Strips sticky bars · pixel-exact 2× stitch',
+    viewport: 'Instant Retina frame of current tab',
+    element: 'Figma-style marquee for any component',
+    flow: 'Floating HUD · Mobbin & X.com flow board',
+  };
+
   return (
-    <div className="relative flex h-[576px] w-[368px] flex-col overflow-hidden bg-white text-[#1a1817]">
-      {/* Top Bar — Agenti-quette centered pill navigation */}
-      <header className="relative z-20 flex h-[52px] shrink-0 items-center justify-between px-4 hairline-b bg-white/95 backdrop-blur-sm">
+    <div className="relative flex h-[584px] w-[368px] flex-col overflow-hidden bg-white text-[#1a1817]">
+      {/* Top Bar — Quiet centered pill navigation */}
+      <header className="relative z-20 flex h-[50px] shrink-0 items-center justify-between px-4 hairline-b bg-white/95 backdrop-blur-sm">
         <div className="w-8" />
         <nav aria-label="Popup views" className="relative inline-flex items-center gap-1 rounded-[10px] p-0.5">
           {([
@@ -267,60 +259,26 @@ export const PopupApp: React.FC = () => {
               exit={{ opacity: 0, y: -4 }}
               transition={TRANSITION_UI}
             >
-              {/* Hero Fanned Arc + Interactive Mascot */}
-              <section
-                className="relative flex flex-col items-center px-4 pt-5 pb-3"
-                onMouseEnter={() => setWhisperVisible(true)}
-                onMouseLeave={() => setWhisperVisible(false)}
-              >
-                <div className="relative flex h-[84px] w-full items-center justify-center">
-                  {/* Radial edge mask over fanned mode arc */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex items-center justify-center"
-                    style={{
-                      maskImage: 'linear-gradient(90deg, transparent 4%, black 22%, black 78%, transparent 96%)',
-                      WebkitMaskImage:
-                        'linear-gradient(90deg, transparent 4%, black 22%, black 78%, transparent 96%)',
-                    }}
-                  >
-                    {HERO_ARC.map(({ key, angle, x, y, scale, opacity, Icon }, i) => (
-                      <motion.div
-                        key={key}
-                        initial={reduced ? { opacity } : { x: 0, y: 12, rotate: 0, scale: 0.72, opacity: 0 }}
-                        animate={{ x, y: y - 10, rotate: angle, scale, opacity }}
-                        transition={{ ...SPRING_FAN, delay: reduced ? 0 : 0.04 + Math.abs(i - 2) * 0.04 }}
-                        className="absolute"
-                      >
-                        <div className="rounded-[12px] p-[2px] bg-white shadow-[0_4px_12px_rgba(26,24,23,0.10)]">
-                          <Icon size={36} />
-                        </div>
-                      </motion.div>
-                    ))}
-                  </div>
+              {/* Original Mode-Reactive Viewfinder Stage + Pocket Camera */}
+              <section className="group/hero relative flex flex-col items-center px-4 pt-3 pb-2.5">
+                <HeroViewfinderStage
+                  mode={hoveredMode}
+                  compact
+                  mood={mascotMood}
+                  introSnap
+                  onCameraClick={() => triggerStatus('Shutter snapped · ready at 2×')}
+                />
 
-                  {/* Interactive Screeny Mascot sitting proud in front of the arc */}
-                  <div className="relative z-10 mt-8">
-                    <ScreenyMascot
-                      size={52}
-                      mood={mascotMood}
-                      onClick={() => triggerStatus('Ready to capture at 2× Retina')}
-                    />
-                  </div>
+                {/* Editorial monospace whisper rising on hero hover */}
+                <div className="h-[15px] overflow-hidden">
+                  <p className="whisper-reveal font-mono-meta text-center text-[11px] text-[#928c88]">
+                    Click the red shutter · or hover any mode
+                  </p>
                 </div>
 
-                {/* Title + Whisper / Status slot */}
-                <h1 className="mt-1 text-[20px] font-medium tracking-[-0.03em] text-[#1a1817]">Screeny</h1>
+                <h1 className="mt-0.5 text-[20px] font-medium tracking-[-0.03em] text-[#1a1817]">Screeny</h1>
                 <div className="mt-0.5 flex h-[18px] items-center justify-center text-[12.5px] text-[#635d58]">
-                  <SlotText
-                    value={
-                      statusMessage
-                        ? statusMessage
-                        : whisperVisible
-                          ? 'Every capture opens crisp in Studio'
-                          : `Ready on ${activeHost}`
-                    }
-                  />
+                  <SlotText value={statusMessage ?? modeSubtext[hoveredMode]} />
                 </div>
               </section>
 
@@ -336,7 +294,7 @@ export const PopupApp: React.FC = () => {
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="inline-block size-2 rounded-full bg-[#ff5a1f] shadow-[0_0_0_3px_rgba(255,90,31,0.28)]" />
+                        <span className="inline-block size-2 rounded-full bg-[#ff4f17] shadow-[0_0_0_3px_rgba(255,79,23,0.28)]" />
                         <span className="font-rounded text-[13px] font-bold">Flow Recording</span>
                       </div>
                       <span className="tabular font-rounded rounded-full bg-white/12 px-2 py-0.5 text-[11.5px] font-bold text-white/90">
@@ -347,7 +305,7 @@ export const PopupApp: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleFlowSnap}
-                        className="press focus-ring flex-1 cursor-pointer rounded-full bg-[#ff5a1f] py-1.5 font-rounded text-[12.5px] font-bold text-white hover:bg-[#ff6d38]"
+                        className="press focus-ring flex-1 cursor-pointer rounded-full bg-[#ff4f17] py-1.5 font-rounded text-[12.5px] font-bold text-white hover:bg-[#ff6636]"
                       >
                         Snap Step
                       </button>
@@ -363,8 +321,8 @@ export const PopupApp: React.FC = () => {
                 )}
               </AnimatePresence>
 
-              {/* Capture Mode List — Agenti-quette Chapter List craftsmanship */}
-              <div className="px-4">
+              {/* Capture Mode List — Free-floating duotone+dashed icons on clean white */}
+              <div className="px-4" onMouseLeave={() => setHoveredMode('idle')}>
                 <div className="flex items-center justify-between pb-1.5 pt-1 hairline-b">
                   <span className="text-[12px] font-medium text-[#928c88]">Capture</span>
                   <button
@@ -372,12 +330,12 @@ export const PopupApp: React.FC = () => {
                     onClick={() => setHideSticky((v) => !v)}
                     className={`press press-compact focus-ring inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 font-rounded text-[11px] font-semibold ${
                       hideSticky
-                        ? 'bg-[#ff5a1f]/10 text-[#d9460f]'
+                        ? 'bg-[#155dfc]/10 text-[#155dfc]'
                         : 'bg-[#f5f5f4] text-[#928c88]'
                     }`}
                     title="Automatically hide fixed headers & chat widgets on slices 2..N"
                   >
-                    <span className={`size-1.5 rounded-full ${hideSticky ? 'bg-[#ff5a1f]' : 'bg-[#c3bdbb]'}`} />
+                    <span className={`size-1.5 rounded-full ${hideSticky ? 'bg-[#155dfc]' : 'bg-[#c3bdbb]'}`} />
                     Strip sticky {hideSticky ? 'on' : 'off'}
                   </button>
                 </div>
@@ -386,6 +344,7 @@ export const PopupApp: React.FC = () => {
                   {[
                     {
                       id: 'full-page' as const,
+                      preview: 'full-page' as HeroPreviewMode,
                       title: 'Full page',
                       desc: 'Scroll & stitch cleanly at 2× DPR',
                       kbd: '⌥⇧F',
@@ -393,37 +352,42 @@ export const PopupApp: React.FC = () => {
                     },
                     {
                       id: 'viewport' as const,
+                      preview: 'viewport' as HeroPreviewMode,
                       title: 'Visible viewport',
-                      desc: 'Instant crisp frame of current view',
+                      desc: 'Instant crisp frame of active tab',
                       kbd: '⌥⇧S',
                       Icon: ViewportPin,
                     },
                     {
                       id: 'element' as const,
+                      preview: 'element' as HeroPreviewMode,
                       title: 'Pick element',
-                      desc: 'Hover any card, modal or section',
+                      desc: 'Hover any card, modal or block',
                       kbd: 'Pick',
                       Icon: ElementPin,
                     },
                     {
                       id: 'start-flow' as const,
+                      preview: 'flow' as HeroPreviewMode,
                       title: 'Record flow',
                       desc: 'Multi-step Mobbin & X flows',
                       kbd: '⌥⇧R',
                       Icon: FlowPin,
                     },
-                  ].map(({ id, title, desc, kbd, Icon }, idx) => {
+                  ].map(({ id, preview, title, desc, kbd, Icon }, idx) => {
                     const isLoading = busyAction === id;
                     return (
                       <div key={id} className={idx > 0 ? 'border-t border-[#e7e5e4]/80 py-0.5' : 'py-0.5'}>
                         <button
                           type="button"
                           disabled={busyAction !== null}
+                          onMouseEnter={() => setHoveredMode(preview)}
+                          onFocus={() => setHoveredMode(preview)}
                           onClick={() => runCapture(id)}
-                          className="press press-wide row-hover focus-ring group flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-2 py-2 text-left disabled:opacity-60"
+                          className="press press-wide row-hover focus-ring group flex w-full cursor-pointer items-center gap-3.5 rounded-[12px] px-2.5 py-2.5 text-left disabled:opacity-60"
                         >
-                          <div className="row-icon shrink-0">
-                            <Icon size={34} />
+                          <div className="flex size-8 shrink-0 items-center justify-center">
+                            <Icon size={28} />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-[14.5px] font-medium leading-[1.25] tracking-[-0.015em] text-[#1a1817]">
@@ -441,8 +405,8 @@ export const PopupApp: React.FC = () => {
                   })}
                 </div>
 
-                {/* Page Prep & Mobbin Viewport Presets */}
-                <div className="mt-3 pt-2.5 hairline-t">
+                {/* Page Prep */}
+                <div className="mt-2.5 pt-2.5 hairline-t">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-[12px] font-medium text-[#928c88]">Tidy before snapping</span>
                     <span className="font-mono-meta text-[10.5px] text-[#c3bdbb]">non-destructive</span>
@@ -453,7 +417,7 @@ export const PopupApp: React.FC = () => {
                       onClick={() => triggerPrep('zap')}
                       className="press focus-ring flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#fafaf9] text-[13px] font-medium text-[#1a1817] ring-1 ring-[#e7e5e4] hover:bg-[#f5f5f4]"
                     >
-                      <Zap className="size-3.5 text-[#ff5e63]" />
+                      <Zap className="size-3.5 text-[#f97316]" />
                       Zap banner
                     </button>
                     <button
@@ -461,7 +425,7 @@ export const PopupApp: React.FC = () => {
                       onClick={() => triggerPrep('blur')}
                       className="press focus-ring flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#fafaf9] text-[13px] font-medium text-[#1a1817] ring-1 ring-[#e7e5e4] hover:bg-[#f5f5f4]"
                     >
-                      <EyeOff className="size-3.5 text-[#7c3aed]" />
+                      <EyeOff className="size-3.5 text-[#6366f1]" />
                       Privacy blur
                     </button>
                   </div>
@@ -502,7 +466,6 @@ export const PopupApp: React.FC = () => {
               transition={TRANSITION_UI}
               className="px-4 pt-3"
             >
-              {/* Saved Flows */}
               <div className="mb-4">
                 <div className="mb-1.5 flex items-center justify-between pb-1 hairline-b">
                   <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#928c88]">
@@ -530,7 +493,7 @@ export const PopupApp: React.FC = () => {
                               key={s.id}
                               src={s.thumbDataUrl || s.dataUrl}
                               alt=""
-                              className="img-outline absolute h-9 w-12 rounded-[6px] border border-white object-cover shadow-sm"
+                              className="img-outline absolute h-9 w-12 rounded-[6px] border border-white object-cover object-top shadow-sm"
                               style={{
                                 transform: idx === 0 ? 'rotate(-5deg) translateX(-3px)' : 'rotate(4deg) translateX(3px)',
                                 zIndex: idx + 1,
@@ -551,7 +514,6 @@ export const PopupApp: React.FC = () => {
                 )}
               </div>
 
-              {/* Recent Single Captures */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between pb-1 hairline-b">
                   <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#928c88]">
@@ -596,7 +558,7 @@ export const PopupApp: React.FC = () => {
                 onClick={() => openStudio({ tab: 'library' })}
                 className="press focus-ring mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#1a1817] py-2.5 font-rounded text-[13px] font-bold text-white hover:bg-[#2c2927]"
               >
-                <StudioPin size={20} />
+                <StudioPin size={18} className="text-white" />
                 Open Full Studio
               </button>
             </motion.div>

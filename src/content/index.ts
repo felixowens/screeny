@@ -201,8 +201,16 @@ function initScreenyContent() {
     const label = statusText ?? `Stitching ${sliceIndex + 1} / ${totalSlices}`;
 
     progressAnchor.innerHTML = `
-      <div class="pill" style="padding: 6px 14px 6px 12px;">
-        <span class="rec-dot"></span>
+      <div class="pill" style="padding: 6px 14px 6px 10px;">
+        <span class="hud-lens-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="4" width="20" height="16" rx="5.5" fill="#FFFFFF" fill-opacity="0.14"/>
+            <circle cx="17.5" cy="7.5" r="1.8" fill="#FF4F17"/>
+            <circle cx="11.5" cy="12.5" r="5" fill="#155DFC"/>
+            <circle cx="11.5" cy="12.5" r="2.2" fill="#0B1120"/>
+            <circle cx="10.1" cy="11.1" r="1.1" fill="#EFF6FF"/>
+          </svg>
+        </span>
         <span class="step-count">${label}</span>
         <div class="progress-track">
           <div class="progress-fill" style="width: ${pct}%"></div>
