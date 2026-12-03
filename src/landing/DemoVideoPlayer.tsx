@@ -15,8 +15,9 @@ function formatTime(sec: number): string {
 }
 
 /**
- * Custom minimal frosted-capsule demo video player modeled after editorial
- * product showcases: crisp 1px hairline card, tabular scrubber, morphing controls.
+ * Matte ceramic concentric video stage (`rounded-[24px]` outer = `rounded-[14px]` inner + `10px` padding).
+ * Before playback starts, displays only the clean live Studio poster and a single optical-aligned play capsule
+ * so the scrubber never collides with the product's bottom toolbar.
  */
 export const DemoVideoPlayer: React.FC<DemoVideoPlayerProps> = ({
   src = './media/screeny-demo.mp4',
@@ -96,108 +97,110 @@ export const DemoVideoPlayer: React.FC<DemoVideoPlayerProps> = ({
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
-    <div className="mx-auto w-full max-w-[920px]">
-      <div
-        onClick={togglePlay}
-        className="group relative aspect-video w-full cursor-pointer overflow-hidden rounded-[22px] border border-[#e7e5e4] bg-[#fafaf9] shadow-[0_2px_8px_rgba(26,24,23,0.04),0_20px_54px_rgba(26,24,23,0.08)]"
-      >
-        <video
-          ref={videoRef}
-          src={src}
-          poster={poster}
-          muted={muted}
-          playsInline
-          preload="metadata"
-          className="h-full w-full object-cover"
-        />
+    <div className="mx-auto w-full max-w-[912px]">
+      {/* Concentric outer matte ceramic plate: 24px outer = 14px inner + 10px (p-2.5) padding */}
+      <div className="rounded-[24px] bg-[#f5f5f4] p-2.5">
+        <div
+          onClick={togglePlay}
+          className="group relative aspect-video w-full cursor-pointer overflow-hidden rounded-[14px] bg-white shadow-[0_2px_8px_rgba(26,24,23,0.05),0_16px_40px_rgba(26,24,23,0.08)] ring-1 ring-black/[0.08]"
+        >
+          <video
+            ref={videoRef}
+            src={src}
+            poster={poster}
+            muted={muted}
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-cover"
+          />
 
-        {/* Center frosted play overlay when paused / before start */}
-        {!playing && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/[0.04] transition-opacity">
+          {/* Center frosted play overlay when idle / paused / ended */}
+          {!playing && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/[0.04] transition-opacity duration-200">
+              <button
+                type="button"
+                aria-label={ended ? 'Replay 24s demo' : 'Play 24s demo'}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePlay();
+                }}
+                className="press focus-ring inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-full bg-[#1a1817]/90 pr-5 pl-4 font-rounded text-[14px] font-bold text-white shadow-[0_12px_32px_rgba(0,0,0,0.26)] ring-1 ring-white/15 backdrop-blur-md hover:bg-[#1a1817]"
+              >
+                <span className="flex size-7 items-center justify-center rounded-full bg-[#ff4f17] text-white">
+                  {ended ? (
+                    <RotateCcw className="size-3.5" />
+                  ) : (
+                    <Play className="ml-0.5 size-3.5 fill-current" />
+                  )}
+                </span>
+                <span>{ended ? 'Replay demo' : hasStarted ? 'Resume demo' : 'Watch 24s demo'}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Top-right mute pill — shown once playback starts */}
+          {hasStarted && (
             <button
               type="button"
-              aria-label={ended ? 'Replay demo' : 'Play demo'}
-              onClick={(e) => {
-                e.stopPropagation();
-                togglePlay();
-              }}
-              className="press press-compact focus-ring flex size-16 cursor-pointer items-center justify-center rounded-full bg-[#1a1817]/88 text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] backdrop-blur-md hover:bg-[#1a1817]"
+              onClick={toggleMute}
+              aria-label={muted ? 'Unmute demo audio' : 'Mute demo audio'}
+              className="press press-compact focus-ring hit-extend absolute top-3.5 right-3.5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#1a1817]/70 text-white backdrop-blur-md transition-opacity duration-200 hover:bg-[#1a1817]/90"
             >
-              {ended ? (
-                <RotateCcw className="size-6" />
-              ) : (
-                <Play className="ml-1 size-6 fill-current" />
-              )}
+              <MorphIcon iconKey={muted ? 'muted' : 'sound'}>
+                {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+              </MorphIcon>
             </button>
-          </div>
-        )}
+          )}
 
-        {/* Top-right mute pill */}
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={muted ? 'Unmute demo audio' : 'Mute demo audio'}
-          className="press press-compact focus-ring absolute top-3.5 right-3.5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#1a1817]/65 text-white backdrop-blur-md transition-opacity hover:bg-[#1a1817]/85"
-        >
-          <MorphIcon iconKey={muted ? 'muted' : 'sound'}>
-            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-          </MorphIcon>
-        </button>
+          {/* Bottom floating frosted scrubber pill — appears once playback has started */}
+          {hasStarted && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className={`absolute bottom-3 left-1/2 flex h-9 w-[calc(100%-28px)] max-w-[340px] -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/12 bg-[#1a1817]/88 px-2.5 text-white shadow-[0_8px_24px_rgba(0,0,0,0.24)] backdrop-blur-md transition-opacity duration-200 ${
+                playing ? 'opacity-0 group-hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={playing ? 'Pause demo' : 'Play demo'}
+                className="press press-compact focus-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-white/12"
+              >
+                <MorphIcon iconKey={playing ? 'pause' : 'play'}>
+                  {playing ? (
+                    <Pause className="size-3.5 fill-current" />
+                  ) : (
+                    <Play className="ml-0.5 size-3.5 fill-current" />
+                  )}
+                </MorphIcon>
+              </button>
 
-        {/* Bottom floating frosted scrubber pill — fades cleanly out of the way while playing */}
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className={`absolute bottom-2.5 left-1/2 flex h-9 w-[calc(100%-28px)] max-w-[350px] -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/12 bg-[#1a1817]/86 px-2.5 text-white shadow-[0_8px_24px_rgba(0,0,0,0.24)] backdrop-blur-md transition-opacity duration-200 ${
-            playing
-              ? 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'
-              : hasStarted
-                ? 'opacity-100'
-                : 'opacity-95'
-          }`}
-        >
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={playing ? 'Pause demo' : 'Play demo'}
-            className="press press-compact focus-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-white/12"
-          >
-            <MorphIcon iconKey={playing ? 'pause' : 'play'}>
-              {playing ? (
-                <Pause className="size-3.5 fill-current" />
-              ) : (
-                <Play className="ml-0.5 size-3.5 fill-current" />
-              )}
-            </MorphIcon>
-          </button>
+              <div className="relative flex flex-1 items-center">
+                <div className="h-1 w-full overflow-hidden rounded-full bg-white/22">
+                  <div
+                    className="h-full rounded-full bg-white transition-[width] duration-100"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={duration || 24}
+                  step={0.05}
+                  value={currentTime}
+                  onChange={handleScrub}
+                  aria-label="Seek demo video"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+              </div>
 
-          <div className="relative flex flex-1 items-center">
-            <div className="h-1 w-full overflow-hidden rounded-full bg-white/22">
-              <div
-                className="h-full rounded-full bg-white transition-[width] duration-100"
-                style={{ width: `${progressPct}%` }}
-              />
+              <span className="tabular font-mono-meta shrink-0 text-[11.5px] text-white/78">
+                {formatTime(currentTime)} / {formatTime(duration)}
+              </span>
             </div>
-            <input
-              type="range"
-              min={0}
-              max={duration || 24}
-              step={0.05}
-              value={currentTime}
-              onChange={handleScrub}
-              aria-label="Seek demo video"
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            />
-          </div>
-
-          <span className="tabular font-mono-meta shrink-0 text-[11.5px] text-white/78">
-            {formatTime(currentTime)} / {formatTime(duration)}
-          </span>
+          )}
         </div>
       </div>
-
-      <p className="font-mono-meta mt-3 text-center text-[12px] text-[#928c88]">
-        24s product film · real 2× captures from Screeny Popup &amp; Studio
-      </p>
     </div>
   );
 };
